@@ -510,6 +510,10 @@ client-safe `lib/trace-env-key.ts`); every trace call resolves it (15 s cache pe
   its **stored** URL (typed URL needs a typed password).
 - **On AWS, traceability is under `/traceability`** (`https://hub.orcanos.com/traceability`). The host
   root 302s to www.orcanos.com — an HTML answer, which used to surface as "Unexpected token '<'".
+- **`hub.orcanos.com/traceability/admin` 302s back to this app** (checked 2026-11-18, hub + ushub). That's by
+  design: this app is the AWS admin. The old password page appears there only if the AWS operator sets
+  `ADMIN_SCREEN=1` + `ADMIN_PASSWORD` and restarts/recreates the service (details: traceability-matrix
+  CLAUDE.md → `/admin`).
 - **A 401 from *Test connection* is an AWS-side problem, not this app's.** Traceability answers 503
   when `ADMIN_PASSWORD` is unset, so 401 means it runs with a *different* value. It reads a real
   environment variable **before** `.env` (`load_dotenv` never overrides) and only at start-up —
