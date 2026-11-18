@@ -2280,3 +2280,11 @@ a.btn-sm {
   font-size: 13px;
   color: var(--text-secondary);
 }
+/* Inputs wrapped in a div (URL + hint, password + checkbox) are not flex items — fill the row. */
+.env-region .acl-field-row > div > .acl-input {
+  width: 100%;
+  box-sizing: border-box;
+}
+.env-region .acl-label {
+  width: 150px;
+}
