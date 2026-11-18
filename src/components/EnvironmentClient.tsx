@@ -110,7 +110,7 @@ export default function EnvironmentClient() {
           {
             api_url: x.api_url,
             app_url: x.app_url,
-            ...(x.admin_password ? { admin_password: x.admin_password } : {}),
+            ...(x.admin_password.trim() ? { admin_password: x.admin_password.trim() } : {}),
             ...(x.clear_password ? { clear_password: true } : {}),
           },
         ];
@@ -127,7 +127,7 @@ export default function EnvironmentClient() {
       const res = await fetch('/api/settings/trace-environment/test', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ env: key, region: r, api_url: f?.api_url ?? '', admin_password: f?.admin_password ?? '' }),
+        body: JSON.stringify({ env: key, region: r, api_url: f?.api_url ?? '', admin_password: (f?.admin_password ?? '').trim() }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
@@ -244,7 +244,7 @@ export default function EnvironmentClient() {
                       <h4 className="env-region-title">{r === 'us' ? 'United States (US)' : 'European Union (EU)'}</h4>
                       <div className="acl-field-row">
                         <label className="acl-label" htmlFor={`${e.key}-${r}-api`}>Admin API URL</label>
-                        <div style={{ flex: 1 }}>
+                        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                           <input id={`${e.key}-${r}-api`} className="acl-input" value={x.api_url}
                             placeholder={fly ? `blank = ${r === 'eu' ? 'TRACE_API_URL_EU' : 'TRACE_API_URL'}` : 'blank = no instance in this region'}
                             onChange={(v) => setRegion(e.key, r, { api_url: v.target.value })} />
@@ -253,7 +253,7 @@ export default function EnvironmentClient() {
                       </div>
                       <div className="acl-field-row">
                         <label className="acl-label" htmlFor={`${e.key}-${r}-pw`}>Admin password</label>
-                        <div style={{ flex: 1 }}>
+                        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                           <input id={`${e.key}-${r}-pw`} className="acl-input" type="password" autoComplete="new-password" value={x.admin_password}
                             disabled={x.clear_password}
                             placeholder={pub.password_source === 'setting' ? '•••••••• saved — blank keeps it' : pub.password_source === 'env' ? 'from the environment variable — blank keeps it' : 'not set'}
@@ -273,7 +273,7 @@ export default function EnvironmentClient() {
                       </div>
                       <div className="acl-field-row">
                         <span className="acl-label" />
-                        <div style={{ flex: 1 }}>
+                        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                           <button className="btn-sm" disabled={t?.busy} onClick={() => void test(e.key, r)}>
                             {t?.busy ? 'Testing…' : 'Test connection'}
                           </button>

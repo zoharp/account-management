@@ -1016,7 +1016,31 @@ export async function testTraceInstance(
       true,
     );
     if (!res.ok) {
-      return { ok: false, error: res.status === 401 ? 'The admin password was rejected (HTTP 401).' : `Login failed (HTTP ${res.status}).` };
+      const body = (await res.text().catch(() => '')).slice(0, 300);
+      let detail = body;
+      try {
+        detail = (JSON.parse(body) as { detail?: string }).detail ?? body;
+      } catch {
+        /* not JSON — an HTML page from a proxy, keep the raw text */
+      }
+      const html = /<html|<!doctype/i.test(body);
+      const hint =
+        res.status === 401
+          ? ' The server HAS an ADMIN_PASSWORD (otherwise it answers 503), but it is not the one sent here. ' +
+            'Check the value on that deployment for quotes, spaces or a line break, and that the app was ' +
+            'restarted after it was set (it is read once per process). Every instance behind the load ' +
+            'balancer must have the same value. Repeated failures lock this address out (403).'
+          : res.status === 503
+            ? ' The app is down, or ADMIN_PASSWORD is not set on it.'
+            : res.status === 403
+              ? ' This address is locked out after failed sign-ins — release it on that server.'
+              : res.status === 404 || res.status === 302 || html
+                ? ' This URL does not reach the traceability admin API — check the path (e.g. …/traceability).'
+                : '';
+      return {
+        ok: false,
+        error: `POST ${url}/api/admin/login → HTTP ${res.status}${detail && !html ? ` "${detail}"` : html ? ' (an HTML page, not the API)' : ''}.${hint}`,
+      };
     }
     const token = ((await res.json()) as { token?: string }).token;
     if (!token) return { ok: false, error: 'Login returned no token — is this a traceability admin API?' };
