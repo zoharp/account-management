@@ -12,6 +12,14 @@ has and has not been exercised.
 
 ## 1. What has actually been verified
 
+**Traceability environment switch (1.13.0–1.13.1), 2026-11-18:** `tsc` + `next build` clean;
+resolution logic run with `tsx` (Fly falls back to `TRACE_*` env vars, AWS never does, bad URLs
+refused). The Environment screen was used live by the user: *Test connection* against
+`stage.orcanos.com` first returned HTML (wrong path → fixed to `/traceability`), then 401 from
+hub/stage — confirmed by direct `curl` to be the AWS deployments' `ADMIN_PASSWORD`, not the console
+(the local trace on :8010 accepts the same value). **Not yet verified:** a green test against any
+AWS host, an actual switch, and the accounts list served from AWS.
+
 Last updated: 2026-08-30.
 
 **Verified in production (https://accounts.orcanos.ai) — 2026-08-30:**

@@ -80,6 +80,16 @@ add against both.
 both nulled at `done` along with `payload`. Passwords typed into the create form
 are encrypted before the job row is written — plaintext never rests in the table.
 
+**Traceability admin passwords (1.13.0).** Each traceability environment's per-region
+`ADMIN_PASSWORD` is stored in master `platform_settings` key `trace_environments` as
+`admin_password_enc` (same AES-GCM format). `GET /api/settings/trace-environment` returns only
+`has_password` + its source; a blank field on save keeps the stored value. *Test connection*
+(`POST /api/settings/trace-environment/test`) sends a **stored** password only to its **stored**
+URL — a changed URL needs a typed password — so the route cannot be used to hand a saved admin
+password to an arbitrary host (same rule as §5's credential pinning). Switches and edits are
+audited as `platform_setting_changed` (passwords as flags only), tests as `trace_environment_tested`.
+The `TRACE_ADMIN_PASSWORD(_EU)` env vars remain the Fly fallback.
+
 **Environment.** Every variable in `.env.example` is privileged and server-side.
 **Nothing is `NEXT_PUBLIC_`**, and adding one for anything in that file would
 publish it to every browser. `lib/env.ts` is the only place `process.env` is

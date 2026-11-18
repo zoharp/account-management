@@ -403,6 +403,7 @@ first note. The rollback at the bottom of the file drops all three — export fi
 | `credits` | `{"credits_per_usd": 100, "markup": 1.0}` | `/credits` (`api/settings/credits`) | this app, Ask Paul (`credit_settings()`, 30 s cache) |
 | `credit_limits` (1.12.0) | `{"day": 1000, "week": 3000, "month": 10000}` — credits, 0 = no limit | `/credits` *Default credit limits* (`api/settings/credit-limits`) | this app, Ask Paul + traceability (`credit_limits.py`, 30 s cache; missing row = these defaults) |
 | `credit_limits:<tenant lower-cased>` (1.12.0) | same shape — one account's own limits | account window *Credit limits* (`api/accounts/credit-limits`); deleted by the default-change dialog for ticked accounts | same |
+| `trace_environments` (1.13.0) | `{"active": "fly"\|"aws_staging"\|"aws_prod", "envs": {<key>: {label, db: "sqlite"\|"postgres", note, regions: {us, eu: {api_url, app_url, admin_password_enc}}}}}` — `admin_password_enc` is AES-GCM (`lib/crypto.ts`), never returned | `/environment` (`api/settings/trace-environment`) | this app only — every traceability call (`lib/trace-env.ts`, 15 s cache). No row = Fly from the `TRACE_*` env vars |
 | `account_kind:<tenant lower-cased>` (1.11.0) | `{"kind": "customer" \| "partner" \| "demo" \| "sandbox"}` | Accounts grid *Type* (`api/accounts/kind`) | this app only — Accounts and Usage filters |
 
 **`account_kind:*` — one row per tenant, absence = Customer.** Keyed on the tenant (`kindKeyOf`:

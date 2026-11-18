@@ -390,6 +390,7 @@ The trace instance is no longer only `TRACE_API_URL(_EU)`: the console talks to 
 traceability environment** — Fly.io + SQLite, AWS Staging + PostgreSQL (`stage.orcanos.com`, EU only) or AWS
 Production + PostgreSQL (`ushub.orcanos.com` US, `hub.orcanos.com` EU) — chosen on `/environment` and
 stored in master `platform_settings` `trace_environments`. The env vars remain the Fly fallback. All
-of `lib/trace.ts` routes through `target()`; see CLAUDE.md → *Traceability environment*. Open: the AWS
-admin API is assumed at the host root, and the trace-side Postgres port and data copy are not part of
-this app.
+of `lib/trace.ts` routes through `target()`; see CLAUDE.md → *Traceability environment*. On AWS the
+app is under `/traceability` on each host (1.13.1). Open (2026-11-18): every AWS host refuses the
+expected `ADMIN_PASSWORD` (401) or is down (503) — fix on the AWS side; the trace-side Postgres port
+and the data copy are not part of this app.

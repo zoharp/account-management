@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.13.1",
+    "date": "2026-11-18",
+    "changes": [
+      "🐛 **Correct AWS addresses.** Traceability on AWS lives under /traceability (for example stage.orcanos.com/traceability), and AWS Staging is EU only.",
+      "✨ **Clearer connection test.** *Test connection* now shows the server's own answer and the likely cause (wrong password, wrong address, app down, address locked out).",
+      "🐛 **Creating an account in a region the active environment does not have is refused** (for example a US account while AWS Staging is active).",
+      "🐛 Spaces pasted around an admin password are removed, and the address and password boxes use the full width."
+    ]
+  },
+  {
     "version": "1.13.0",
     "date": "2026-11-18",
     "changes": [

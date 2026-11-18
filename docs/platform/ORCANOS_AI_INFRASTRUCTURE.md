@@ -2680,6 +2680,18 @@ RLS is already enabled on the tenant tables (migration 032), though with no poli
 
 ---
 
+### 21.6 Traceability on Orcanos AWS — status (2026-11-18)
+
+Traceability is moving from Fly.io + SQLite to Orcanos AWS + PostgreSQL. Hosts: `stage.orcanos.com`
+(staging, **EU only**), `hub.orcanos.com` (EU production), `ushub.orcanos.com` (US production) — the
+app is under **`/traceability`** on each. All tenants move at once (one database per environment).
+Account Management picks the environment on its **Environment** screen (1.13.0): one active for
+everyone, per-region admin URL + `ADMIN_PASSWORD` + user link, *Test connection*, no fallback between
+environments. It talks to traceability's `/api/admin/*` over HTTPS only — it never holds a Postgres
+credential. Status: hub answers but rejects the expected admin password (401 — the running process
+has a different `ADMIN_PASSWORD`; a real env var wins over `.env`, read at start-up), stage 401/503,
+ushub 503. The console stays on Fly until an AWS host tests green.
+
 ## 22. Next steps — the short list
 
 ### 22.0 Residency — the list that moved to the top on 2026-09-10

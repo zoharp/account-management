@@ -4,7 +4,7 @@ Read this before changing anything here. **This file is the source of truth** fo
 how to work in this repo; the other docs go deeper on one topic each.
 
 ### Current versions (update after every bump)
-- **App:** `1.13.0`
+- **App:** `1.13.1`
 
 Release history is **not** kept in this file — it is
 [`docs/changelog/CHANGELOG-v1.md`](docs/changelog/CHANGELOG-v1.md) (long form; v0.x in `CHANGELOG-v0.md`) and
@@ -508,6 +508,16 @@ client-safe `lib/trace-env-key.ts`); every trace call resolves it (15 s cache pe
   `await` on `traceConfigured()` is a Promise, always truthy, and silently skips the "not connected" path.
 - The token cache is keyed `env|region|url`; *Test connection* sends a **stored** password only to
   its **stored** URL (typed URL needs a typed password).
+- **On AWS, traceability is under `/traceability`** (`https://hub.orcanos.com/traceability`). The host
+  root 302s to www.orcanos.com — an HTML answer, which used to surface as "Unexpected token '<'".
+- **A 401 from *Test connection* is an AWS-side problem, not this app's.** Traceability answers 503
+  when `ADMIN_PASSWORD` is unset, so 401 means it runs with a *different* value. It reads a real
+  environment variable **before** `.env` (`load_dotenv` never overrides) and only at start-up —
+  check for an overriding env var and restart. Prove it on the server with
+  `curl -X POST http://127.0.0.1:<port>/api/admin/login -d '{"password":"…"}'` before blaming the
+  console. Repeated failures lock the caller's address out (403).
+- **Status 2026-11-18:** hub up but rejects the expected password (401); stage 401 (503 at times);
+  ushub 503 (not running). The console stays on Fly until an AWS environment tests green.
 
 ## Non-obvious behaviour worth preserving
 
