@@ -226,6 +226,8 @@ function buildRow(args: {
   const multiLanguageModule = unknown ? null : signedIn && moduleFlag(trace, 'multi_language');
   // And the Home page: an absent `allow_home` (instance older than traceability-matrix 2026-11-13) reads as OFF.
   const homeModule = unknown ? null : signedIn && moduleFlag(trace, 'home');
+  // And Asset Management: an absent `allow_assets` (instance older than traceability-matrix 5.1.0) reads as OFF.
+  const assetsModule = unknown ? null : signedIn && moduleFlag(trace, 'assets');
   // And the Software BOM: an absent `allow_sbom` (pre-4.30.0 instance) reads as OFF.
   const sbomModule = unknown ? null : signedIn && moduleFlag(trace, 'sbom');
 
@@ -287,6 +289,7 @@ function buildRow(args: {
       github: githubModule,
       ado: adoModule,
       supplier_portal: supplierPortalModule,
+      assets: assetsModule,
       multi_language: multiLanguageModule,
       home: homeModule,
       bom: bomModule,

@@ -82,6 +82,7 @@ export type ModuleKey =
   | 'training'
   | 'review'
   | 'supplier_portal'
+  | 'assets'
   | 'multi_language'
   | 'home'
   | 'risk'
@@ -196,6 +197,8 @@ export interface TraceSourceStatus {
   supports_multi_language: boolean;
   /** False when the instance predates `allow_home` (traceability-matrix 2026-11-13). Opt-in, so absent reads as OFF. */
   supports_home: boolean;
+  /** False when the instance predates `allow_assets` (traceability-matrix 5.1.0). Opt-in, so absent reads as OFF. */
+  supports_assets: boolean;
   /** False when the instance predates `allow_sbom` (< 4.30.0). Opt-in, so absent reads as OFF. */
   supports_sbom: boolean;
   /** Which instance answered — shown in the UI so local-vs-Fly is never a guess. */

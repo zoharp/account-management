@@ -69,6 +69,9 @@ export const MODULES: readonly ModuleDef[] = [
   // Supplier Portal (traceability-matrix, 2026-11-12), `account_access.allow_supplier_portal`.
   // A QMS module like Doc Review. OPT-IN: the column defaults to 0 and an absent value reads as OFF.
   { key: 'supplier_portal', label: 'Supplier Portal', source: 'trace' },
+  // Asset Management (traceability-matrix 5.1.0, 2026-11-26), `account_access.allow_assets`.
+  // A QMS module: equipment, calibration + PM, materials. OPT-IN: absent reads as OFF.
+  { key: 'assets', label: 'Asset Management', source: 'trace' },
   // Risk Management (traceability-matrix 4.12.0), `account_access.allow_risk`. OPT-IN
   // like BOM and Doc Review.
   { key: 'risk', label: 'Risk', source: 'trace' },

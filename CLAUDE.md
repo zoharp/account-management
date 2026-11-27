@@ -4,7 +4,7 @@ Read this before changing anything here. **This file is the source of truth** fo
 how to work in this repo; the other docs go deeper on one topic each.
 
 ### Current versions (update after every bump)
-- **App:** `1.13.1`
+- **App:** `1.14.0`
 
 Release history is **not** kept in this file — it is
 [`docs/changelog/CHANGELOG-v1.md`](docs/changelog/CHANGELOG-v1.md) (long form; v0.x in `CHANGELOG-v0.md`) and
@@ -32,6 +32,7 @@ in `release_notes.json` — it ships to the browser verbatim.
 | [`DEPLOYMENT.md`](DEPLOYMENT.md) | Vercel setup, env vars, OAuth redirect URIs, rollback, retiring the QMS panel | Deploying |
 | [`TESTING.md`](TESTING.md) | The manual test plan, and what has genuinely been verified | Before and after any change |
 | [`INTERNAL_TRACE_MERGE.md`](INTERNAL_TRACE_MERGE.md) | **Internal.** The traceability-matrix merge — decisions taken, what is built, every known gap and risk | Touching the merged list, `lib/trace.ts`, `lib/modules.ts` or `api/accounts/trace/*` |
+| [`scripts/build_index.py`](scripts/build_index.py) | **Local AI Projects index** (2026-11-15, not part of the app). Builds `INDEX.html` — links to account-management, Traceability, Ask Paul, Claude skills, decks, main docs, policies — and renders every linked MD / JSON / code file / folder as a readable page in `index_pages/` (`scripts/index_render.py`: Markdown + TOC, foldable JSON, coloured code, folder lists; Home / Back / Forward / Up + Open in VS Code on each page). Links are followed 3 clicks deep (code 1), cap 4000 pages. Skills are read live; everything else is the `SECTIONS` list. Both outputs are gitignored (PC paths) — re-run after docs change (~40 s) | Adding a link to the index, or it shows a struck-through (missing) file |
 | [`docs/platform/`](docs/platform/README.md) | **Platform-wide, wider than this app.** [`ORCANOS_AI_INFRASTRUCTURE.md`](docs/platform/ORCANOS_AI_INFRASTRUCTURE.md) — the whole-platform handbook: apps, environments, tenancy, auth, Ask Paul's RAG, caching, cost, LLMs, security, ISO 27001, how we work with Claude Code, skills, CI/CD, IIS, the AWS decision; [`PLATFORM_AUTH.md`](docs/platform/PLATFORM_AUTH.md) — how auth works across all five projects and where it is going; [`PLATFORM_MODULES_PROPOSAL.md`](docs/platform/PLATFORM_MODULES_PROPOSAL.md) — the module portal and per-module licensing; [`PLATFORM_ONE_LLM_PROPOSAL.md`](docs/platform/PLATFORM_ONE_LLM_PROPOSAL.md) — **proposal**, one chat LLM per account shared by Traceability and Ask Paul, with the `engine` → `(provider, model)` map and why the embedding model stays out of it; [`SOURCE_PROJECTS.md`](docs/platform/SOURCE_PROJECTS.md) — what the four source projects are | `PLATFORM_AUTH.md` before touching `lib/session.ts`, `lib/login.ts` or `api/auth/*`; the others for consolidation questions |
 
 ---

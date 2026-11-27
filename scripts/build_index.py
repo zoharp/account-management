@@ -1,6 +1,6 @@
 """Build INDEX.html — one local page that links every AI project, doc, deck and skill.
 
-Run:  python scripts/build_index.py      (writes ../INDEX.html next to this repo's README)
+Run:  python scripts/build_index.py      (writes INDEX.html in this repo's root + readable pages in index_pages/)
 Skills are read live from ~/.claude/skills (name + description from each SKILL.md),
 so re-running picks up new ones. Every other link is listed below; a missing file is
 shown struck through so stale entries are easy to spot.

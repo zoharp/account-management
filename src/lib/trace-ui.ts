@@ -36,6 +36,8 @@ export interface TraceRow {
   allow_multi_language?: number;
   /** Home page licence (traceability-matrix, 2026-11-13) — OPT-IN: read with `on(v, false)`. */
   allow_home?: number;
+  /** Asset Management licence (traceability-matrix 5.1.0) — OPT-IN: read with `on(v, false)`. */
+  allow_assets?: number;
   /** Software BOM licence (4.30.0) — OPT-IN: read with `on(v, false)`. */
   allow_sbom?: number;
   allow_ask_paul?: number;
@@ -93,6 +95,8 @@ export interface TraceSettingsResponse {
   supports_multi_language?: boolean;
   /** False on an instance older than traceability-matrix 2026-11-13 — the Home page tick is hidden rather than silently dropped. */
   supports_home?: boolean;
+  /** False on an instance older than traceability-matrix 5.1.0 — the Asset Management tick is hidden rather than silently dropped. */
+  supports_assets?: boolean;
   /** False on an instance older than 4.30.0 — the SBOM tick is hidden rather than silently dropped. */
   supports_sbom?: boolean;
   master_account_name: string | null;

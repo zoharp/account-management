@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.14.0",
+    "date": "2026-11-26",
+    "changes": [
+      "✨ **Asset Management licence switch.** A new *Asset Management* module pill and tick turn on the Traceability app's new Asset Management module (equipment, calibration and maintenance plans, materials, impact checks) for an account. It is off by default and needs Traceability 5.1.0 on the account's instance."
+    ]
+  },
+  {
     "version": "1.13.1",
     "date": "2026-11-18",
     "changes": [

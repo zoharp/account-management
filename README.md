@@ -320,6 +320,7 @@ Do this only after the new app has been exercised against production data.
 | [SECURITY.md](SECURITY.md) | The access gate, the encryption contract, SSRF protection, the audit trail, and the configuration mistakes that break things quietly. |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Vercel setup, environment variables, OAuth redirect URIs, verification, rollback. |
 | [TESTING.md](TESTING.md) | The manual test plan — and an honest account of what has actually been verified. |
+| [scripts/build_index.py](scripts/build_index.py) | Local **AI Projects index**: `python scripts/build_index.py` writes `INDEX.html` (links to every project, doc, deck, skill) and readable pages for MD / JSON / code in `index_pages/`. Local only, gitignored. |
 | [docs/platform/PLATFORM_AUTH.md](docs/platform/PLATFORM_AUTH.md) | Workspace-level: how authentication works across all five projects and where it is heading. |
 
 SQL:

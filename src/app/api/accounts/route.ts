@@ -38,6 +38,7 @@ import {
   supportsSupplierPortal,
   supportsMultiLanguage,
   supportsHome,
+  supportsAssets,
   supportsSbom,
   supportsModules,
   TraceApiError,
@@ -117,6 +118,7 @@ export async function GET() {
     supports_supplier_portal: false,
     supports_multi_language: false,
     supports_home: false,
+    supports_assets: false,
     supports_sbom: false,
     url: null,
     environment: null,
@@ -152,6 +154,7 @@ export async function GET() {
       trace.supports_supplier_portal = supportsSupplierPortal(traceRows);
       trace.supports_multi_language = supportsMultiLanguage(traceRows);
       trace.supports_home = supportsHome(traceRows);
+      trace.supports_assets = supportsAssets(traceRows);
       trace.supports_sbom = supportsSbom(traceRows);
       if (!trace.supports_modules) {
         // Production Fly is 3.21.0 and has no allow_trace / allow_training.

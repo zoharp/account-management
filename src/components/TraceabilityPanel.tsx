@@ -52,6 +52,7 @@ export default function TraceabilityPanel({
   const [supportsSupplierPortal, setSupportsSupplierPortal] = useState(false);
   const [supportsMultiLanguage, setSupportsMultiLanguage] = useState(false);
   const [supportsHome, setSupportsHome] = useState(false);
+  const [supportsAssets, setSupportsAssets] = useState(false);
   const [supportsSbom, setSupportsSbom] = useState(false);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState<{ kind: 'ok' | 'bad' | ''; text: string }>({
@@ -73,6 +74,7 @@ export default function TraceabilityPanel({
   const [allowSupplierPortal, setAllowSupplierPortal] = useState(false);
   const [allowMultiLanguage, setAllowMultiLanguage] = useState(false);
   const [allowHome, setAllowHome] = useState(false);
+  const [allowAssets, setAllowAssets] = useState(false);
   const [allowSbom, setAllowSbom] = useState(false);
   const [note, setNote] = useState('');
 
@@ -97,6 +99,7 @@ export default function TraceabilityPanel({
       setSupportsSupplierPortal(Boolean(data.supports_supplier_portal));
       setSupportsMultiLanguage(Boolean(data.supports_multi_language));
       setSupportsHome(Boolean(data.supports_home));
+      setSupportsAssets(Boolean(data.supports_assets));
       setSupportsSbom(Boolean(data.supports_sbom));
       const r = data.row;
       setAllowAccess(r ? Boolean(r.allow_access) : true);
@@ -113,6 +116,7 @@ export default function TraceabilityPanel({
       setAllowSupplierPortal(on(r?.allow_supplier_portal, false));
       setAllowMultiLanguage(on(r?.allow_multi_language, false));
       setAllowHome(on(r?.allow_home, false));
+      setAllowAssets(on(r?.allow_assets, false));
       setAllowSbom(on(r?.allow_sbom, false));
       setNote(r?.note ?? '');
     } catch (e) {
@@ -159,6 +163,7 @@ export default function TraceabilityPanel({
           ...(supportsSupplierPortal ? { allow_supplier_portal: allowSupplierPortal } : {}),
           ...(supportsMultiLanguage ? { allow_multi_language: allowMultiLanguage } : {}),
           ...(supportsHome ? { allow_home: allowHome } : {}),
+          ...(supportsAssets ? { allow_assets: allowAssets } : {}),
           ...(supportsSbom ? { allow_sbom: allowSbom } : {}),
           note,
         }),
@@ -280,6 +285,19 @@ export default function TraceabilityPanel({
               <p className="acl-hint">
                 Supplier Portal needs the traceability-matrix Supplier Portal release (2026-11-12) on
                 this tenant&apos;s instance before it can be licensed.
+              </p>
+            )}
+            {supportsAssets ? (
+              <Check
+                label="Asset Management"
+                hint="Equipment and tools: calibration and maintenance plans, runs recorded in Orcanos, materials stock, out-of-tolerance impact checks and tools held at suppliers. Off by default; customers do not see it until this is ticked. It is then set up by an Orcanos administrator in Admin › Settings."
+                checked={allowAssets}
+                onChange={setAllowAssets}
+              />
+            ) : (
+              <p className="acl-hint">
+                Asset Management needs traceability-matrix 5.1.0 on this tenant&apos;s instance before
+                it can be licensed.
               </p>
             )}
             {supportsRisk ? (
