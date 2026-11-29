@@ -287,7 +287,7 @@ function pct(now: unknown, before: unknown): string {
 }
 
 /** Days with no row are real zeros — fill them so a quiet week shows as a dip, not a skipped gap. */
-function fillDays(rows: Row[], since: string): Row[] {
+export function fillDays(rows: Row[], since: string): Row[] {
   if (!since) return rows;
   const by = new Map(rows.map((r) => [String(r.day), r]));
   const d = new Date(`${since}T00:00:00Z`);
@@ -325,7 +325,7 @@ function TrendChip({ t }: { t: string }) {
   );
 }
 
-function Tiles({ items, note }: { items: [string, string | number, (string | number | null)?][]; note?: string }) {
+export function Tiles({ items, note }: { items: [string, string | number, (string | number | null)?][]; note?: string }) {
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12, marginBottom: 16 }}>
       {items.map(([k, v, before]) => {
@@ -350,7 +350,7 @@ function Tiles({ items, note }: { items: [string, string | number, (string | num
 }
 
 /** One measure per day as a thin line over a soft area, with a crosshair + tooltip on hover. */
-function AreaChart({ title, rows, k, unit }: { title: string; rows: Row[]; k: string; unit: string }) {
+export function AreaChart({ title, rows, k, unit }: { title: string; rows: Row[]; k: string; unit: string }) {
   const [hover, setHover] = useState<number | null>(null);
   if (!rows.length) return null;
   const W = 600;

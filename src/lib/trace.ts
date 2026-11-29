@@ -1109,3 +1109,19 @@ export async function getUsageStats(
   if (account) q.set('account', account);
   return call(region, `/api/admin/usage/stats?${q.toString()}`);
 }
+
+/**
+ * Marketing-site visits on one regional instance — traceability-matrix `GET /api/admin/site/stats`
+ * (landing_analytics.py, 2026-11-29). No cookies on the site side: a view is one page load, a
+ * visitor a salted IP hash. Every page on that server is listed, opened or not.
+ * With `path`: every breakdown for that one page.
+ */
+export async function getSiteStats(
+  region: DataRegion,
+  path = '',
+  days = 30,
+): Promise<Record<string, unknown>> {
+  const q = new URLSearchParams({ days: String(days) });
+  if (path) q.set('path', path);
+  return call(region, `/api/admin/site/stats?${q.toString()}`);
+}
