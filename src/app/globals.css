@@ -2309,6 +2309,11 @@ a.btn-sm {
   margin-top: 0;
 }
 
+/* An Orcanos admin's row: the boxes are kept but do not apply. */
+.acl-access--muted {
+  opacity: 0.45;
+}
+
 /* A View-only operator's account window: every control inside is a disabled
  * fieldset, so it reads as information, not as a form that refuses to save. */
 .acl-readonly {

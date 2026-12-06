@@ -1,17 +1,18 @@
 /**
  * GET  /api/staff — everyone on the staff email domain, with whether they can sign in.
- * POST /api/staff — add a person (or re-admit an existing `users` row with that email), with an
- *                   `access` level (1.15.0): admin | ask_paul | create | change | view. Default admin.
+ * POST /api/staff — add a person (or re-admit an existing `users` row with that email), with the
+ *                   permissions used when Orcanos does not call them an admin (1.15.0):
+ *                   `access`: view | change | create | ask_paul | null (null = Orcanos admins only).
  *
- * See `lib/staff.ts`. Being an Orcanos admin is still required at sign-in (`Is_admin`,
- * checked by `api/auth/local/login`); this only supplies the master row the gate needs.
+ * See `lib/staff.ts` and `lib/console-access.ts`. An Orcanos admin (`Is_admin` at sign-in) gets
+ * full access whatever is ticked; anyone else gets the ticks, and with none cannot sign in.
  */
 
 import { requirePlatformStaff } from '@/lib/session';
 import { isStaffEmail, listStaff, staffDomain, upsertStaff, usernameTakenBy } from '@/lib/staff';
 import { logSecurityEvent } from '@/lib/audit';
-import { setLimitedAccess } from '@/lib/console-access';
-import { isConsoleAccess, type ConsoleAccess } from '@/lib/console-access-key';
+import { setLevel } from '@/lib/console-access';
+import { isLimitedAccess, type LimitedAccess } from '@/lib/console-access-key';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -37,9 +38,9 @@ export async function POST(req: Request) {
     orcanos_user_name?: string;
     access?: string;
   };
-  const access: ConsoleAccess = body.access === undefined ? 'admin' : (body.access as ConsoleAccess);
-  if (!isConsoleAccess(access)) {
-    return Response.json({ detail: 'Pick an access level: Admin, Create + Ask Paul, Create, Change or View.' }, { status: 400 });
+  const access: LimitedAccess | null = body.access == null ? null : (body.access as LimitedAccess);
+  if (access !== null && !isLimitedAccess(access)) {
+    return Response.json({ detail: 'Unknown permission. Use View, Change, Create or Ask Paul.' }, { status: 400 });
   }
   const email = (body.email ?? '').trim().toLowerCase();
   const username = (body.orcanos_user_name ?? '').trim();
@@ -67,9 +68,8 @@ export async function POST(req: Request) {
       email,
       display_name: displayName,
       orcanos_user_name: username,
-      role: access === 'admin' ? 'admin' : 'user',
     });
-    await setLimitedAccess(row.id, access === 'admin' ? null : access, user.email);
+    await setLevel(row.id, access, user.email);
     await logSecurityEvent('staff_added', {
       user,
       detail: {
@@ -81,7 +81,7 @@ export async function POST(req: Request) {
         ...(before ? { previous_role: before.role, previous_orcanos_user_name: before.orcanos_user_name } : {}),
       },
     });
-    return Response.json({ staff: { ...row, access }, created });
+    return Response.json({ staff: { ...row, listed: true, level: access }, created });
   } catch (e) {
     return Response.json({ detail: e instanceof Error ? e.message : String(e) }, { status: 502 });
   }

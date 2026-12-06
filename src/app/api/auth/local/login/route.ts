@@ -180,20 +180,10 @@ export async function POST(req: Request) {
     return Response.json({ detail: 'Invalid credentials' }, { status: 401 });
   }
 
-  if (!identity.isAdmin) {
-    await logSecurityEvent('login_denied', {
-      user,
-      accountName: account,
-      detail: { reason: 'orcanos_not_admin', orcanos_url: apiUrl },
-      success: false,
-    });
-    // A distinct message is safe here: QW_Login has already accepted the
-    // password, so this tells only the account's owner something they know.
-    return Response.json(
-      { detail: 'Only Orcanos administrators can sign in to the platform console.' },
-      { status: 403 },
-    );
-  }
+  // Not an Orcanos admin is no longer a refusal (1.15.0): Professional Services are not Orcanos
+  // admins and sign in with the permissions ticked on the Staff screen. `completeLogin` decides —
+  // Orcanos admin → full access; else those ticks; none → `login_denied` (`not_platform_staff`).
+  // The tenant pin below still applies to everyone.
 
   if (user.orcanos_account) {
     if (user.orcanos_account !== identity.virtualDir) {
@@ -226,6 +216,12 @@ export async function POST(req: Request) {
     identity.displayName || user.display_name || '',
     'orcanos',
     account,
-    { orcanos_url: apiUrl, virtual_dir: identity.virtualDir, client_supplied_url: !!requestedUrl },
+    {
+      orcanos_url: apiUrl,
+      virtual_dir: identity.virtualDir,
+      client_supplied_url: !!requestedUrl,
+      orcanos_admin: identity.isAdmin,
+    },
+    identity.isAdmin,
   );
 }

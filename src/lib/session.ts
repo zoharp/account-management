@@ -17,7 +17,7 @@ import { SignJWT, jwtVerify } from 'jose';
 import { jwtSecret, platformEmailDomain } from './env';
 import { pgGet } from './supabase';
 import type { PlatformUser } from './types';
-import { getLimitedAccess } from './console-access';
+import { getStoredAccess } from './console-access';
 import { ACCESS_LABELS, can, type ConsoleAccess } from './console-access-key';
 
 export const SESSION_COOKIE = 'session_token';
@@ -103,8 +103,9 @@ export async function getCurrentUser(): Promise<PlatformUser | null> {
 }
 
 /**
- * The platform-staff predicate. Identical to `require_orcanos_admin`:
- * an `@orcanos.com` address AND role='admin'.
+ * Synchronous pre-1.15.0 predicate: `@orcanos.com` AND role='admin'. No longer the console gate —
+ * use `consoleAccessOf` / `requireAccess` / `requirePlatformStaff`. Kept for callers that only
+ * need the QMS meaning.
  */
 export function isPlatformStaff(user: PlatformUser | null): boolean {
   if (!user) return false;
@@ -115,16 +116,39 @@ export function isPlatformStaff(user: PlatformUser | null): boolean {
 }
 
 /**
- * What this user may do in the console (1.15.0): `admin` (role, as before), a limited level
- * stored in `platform_settings` (View / Change / Create / Create + Ask Paul — `console-access-key.ts`),
- * or `null`. The staff email domain is required for every level, limited ones included.
+ * What this user may do in the console (1.15.0), or null.
+ *
+ * 1. Staff email domain, and on the staff list (`users.role = 'admin'` — everyone added before
+ *    1.15.0 — or a `console_access` row from the Staff screen). Remove takes both away: the
+ *    instant kill switch, checked on every request.
+ * 2. Orcanos said `Is_admin` at their last sign-in → `admin` (everything).
+ * 3. Otherwise the permissions ticked on the Staff screen; none ticked → null.
  */
 export async function consoleAccessOf(user: PlatformUser | null): Promise<ConsoleAccess | null> {
   if (!user) return null;
   const domain = platformEmailDomain().toLowerCase();
   if (!(user.email ?? '').toLowerCase().endsWith(`@${domain}`)) return null;
-  if (user.role === 'admin') return 'admin';
-  return getLimitedAccess(user.id);
+  const stored = await getStoredAccess(user.id);
+  if (!stored) return null;
+  if (!(user.role === 'admin' || stored.listed)) return null;
+  if (stored.orcanosAdmin) return 'admin';
+  // No sign-in recorded since 1.15.0: a session from before it passed the old gate, which required
+  // Orcanos `Is_admin` AND role admin — honour that until their next sign-in records the answer.
+  if (!stored.orcanosAdminAt && user.role === 'admin') return 'admin';
+  return stored.level;
+}
+
+/** Full access — for the admin-only pages. */
+export async function isConsoleAdmin(user: PlatformUser | null): Promise<boolean> {
+  return (await consoleAccessOf(user)) === 'admin';
+}
+
+/** On the staff list at all — may attempt to sign in (what they then get is `consoleAccessOf`). */
+export async function isStaffListed(user: PlatformUser): Promise<boolean> {
+  const domain = platformEmailDomain().toLowerCase();
+  if (!(user.email ?? '').toLowerCase().endsWith(`@${domain}`)) return false;
+  if (user.role === 'admin') return true;
+  return Boolean((await getStoredAccess(user.id))?.listed);
 }
 
 /** For server pages: the signed-in user and their access, or null when they have none. */
@@ -167,7 +191,8 @@ export async function requireAccess(
 
 /**
  * Route-handler guard. Returns the user, or a Response to return as-is.
- * **Admin only** — limited staff get the same 404 as a stranger.
+ * **Full access only** (an Orcanos admin on the staff list) — limited staff get the same 404 as a
+ * stranger.
  *
  * Answers **404**, not 403, exactly as `require_orcanos_admin` does — a
  * non-staff caller cannot tell these routes exist. Keep it that way.
@@ -176,13 +201,13 @@ export async function requirePlatformStaff(): Promise<
   { user: PlatformUser; error: null } | { user: null; error: Response }
 > {
   const user = await getCurrentUser();
-  if (!isPlatformStaff(user)) {
+  if (!user || (await consoleAccessOf(user)) !== 'admin') {
     return {
       user: null,
       error: Response.json({ detail: 'Not found' }, { status: 404 }),
     };
   }
-  return { user: user as PlatformUser, error: null };
+  return { user, error: null };
 }
 
 export async function setSessionCookie(token: string): Promise<void> {

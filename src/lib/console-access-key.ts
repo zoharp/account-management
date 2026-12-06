@@ -12,16 +12,16 @@
  *   ask_paul  — + create an Ask Paul database (provisioning: a real, billable Supabase project)
  *   admin     — everything, including delete, region move, Staff and every other screen
  *
- * `admin` is `users.role = 'admin'` (shared with QMS — it is QMS's platform admin too). The four
- * lower levels are `platform_settings` rows (`lib/console-access.ts`) and leave `role` alone, so
- * giving someone View here grants nothing in QMS.
+ * `admin` is NOT set on the Staff screen: it is what Orcanos says at sign-in (`QW_Login`
+ * `Is_admin`). An Orcanos admin gets everything and the boxes do not matter; anyone else — e.g.
+ * Professional Services — gets the level ticked on the Staff screen (`lib/console-access.ts`).
  */
 
 export type ConsoleAccess = 'view' | 'change' | 'create' | 'ask_paul' | 'admin';
 
 export const ACCESS_ORDER: readonly ConsoleAccess[] = ['view', 'change', 'create', 'ask_paul', 'admin'];
 
-/** The levels stored in `platform_settings` (admin lives on `users.role`). */
+/** The levels the Staff screen sets (`admin` comes from Orcanos at sign-in). */
 export type LimitedAccess = Exclude<ConsoleAccess, 'admin'>;
 
 export const ACCESS_LABELS: Record<ConsoleAccess, string> = {
@@ -29,7 +29,7 @@ export const ACCESS_LABELS: Record<ConsoleAccess, string> = {
   change: 'Change',
   create: 'Create',
   ask_paul: 'Create + Ask Paul',
-  admin: 'Admin',
+  admin: 'Full (Orcanos admin)',
 };
 
 export function isConsoleAccess(v: unknown): v is ConsoleAccess {
@@ -48,12 +48,12 @@ export function can(have: ConsoleAccess | null | undefined, need: ConsoleAccess)
 
 // ── The checkbox model the Staff screen shows ────────────────────────────────
 
-export type AccessFlag = 'admin' | 'view' | 'create' | 'ask_paul' | 'change';
+/** The Staff screen's four boxes. There is no Admin box — that comes from Orcanos. */
+export type AccessFlag = 'view' | 'change' | 'create' | 'ask_paul';
 export type AccessFlags = Record<AccessFlag, boolean>;
 
 export function flagsOf(level: ConsoleAccess | null): AccessFlags {
   return {
-    admin: level === 'admin',
     view: can(level, 'view'),
     change: can(level, 'change'),
     create: can(level, 'create'),
@@ -62,8 +62,7 @@ export function flagsOf(level: ConsoleAccess | null): AccessFlags {
 }
 
 /** The highest level the ticks describe; `null` = no access. */
-export function levelOf(f: AccessFlags): ConsoleAccess | null {
-  if (f.admin) return 'admin';
+export function levelOf(f: AccessFlags): LimitedAccess | null {
   if (f.ask_paul) return 'ask_paul';
   if (f.create) return 'create';
   if (f.change) return 'change';
@@ -74,15 +73,11 @@ export function levelOf(f: AccessFlags): ConsoleAccess | null {
 /**
  * Tick or untick one box and keep the rest consistent:
  * ticking Ask Paul ticks Create, Change and View; ticking Create ticks Change and View; ticking
- * Change ticks View. Unticking a box unticks everything that depends on it. Admin is all-or-nothing.
+ * Change ticks View. Unticking a box unticks everything that depends on it.
  */
-export function toggleFlag(level: ConsoleAccess | null, flag: AccessFlag, on: boolean): ConsoleAccess | null {
-  if (flag === 'admin') return on ? 'admin' : 'ask_paul';
-  if (on) {
-    const next = flag as ConsoleAccess;
-    return can(level, next) ? level : next;
-  }
+export function toggleFlag(level: LimitedAccess | null, flag: AccessFlag, on: boolean): LimitedAccess | null {
+  if (on) return can(level, flag) ? level : flag;
   // Off: drop to the level just below the one unticked.
-  const below = ACCESS_ORDER.indexOf(flag as ConsoleAccess) - 1;
-  return below >= 0 ? ACCESS_ORDER[below] : null;
+  const below = ACCESS_ORDER.indexOf(flag) - 1;
+  return below >= 0 ? (ACCESS_ORDER[below] as LimitedAccess) : null;
 }

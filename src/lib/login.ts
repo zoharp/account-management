@@ -8,7 +8,8 @@
 
 import { platformEmailDomain } from './env';
 import { findUserByEmail, touchUser } from './users';
-import { consoleAccessOf, createSessionToken, setSessionCookie } from './session';
+import { consoleAccessOf, createSessionToken, isStaffListed, setSessionCookie } from './session';
+import { setOrcanosAdmin } from './console-access';
 import { logSecurityEvent } from './audit';
 
 export async function completeLogin(
@@ -23,6 +24,13 @@ export async function completeLogin(
    * first thing you need and it is recoverable nowhere else.
    */
   extraDetail: Record<string, unknown> = {},
+  /**
+   * 1.15.0 — what Orcanos `QW_Login` said (`Is_admin`). An Orcanos admin gets full access; anyone
+   * else gets the permissions ticked on the Staff screen. Google / Office 365 sign-in has no
+   * Orcanos answer and passes nothing: `users.role = 'admin'` stands in for it, which is exactly
+   * what those methods required before 1.15.0.
+   */
+  orcanosAdmin?: boolean,
 ): Promise<Response> {
   const existing = await findUserByEmail(email);
 
@@ -41,17 +49,25 @@ export async function completeLogin(
     );
   }
 
-  // Admin, or a limited level set on the Staff screen (1.15.0) — any console access signs in.
-  const access = await consoleAccessOf(existing);
+  // On the staff list, then: Orcanos admin → everything; else the Staff screen's ticks (1.15.0).
+  let access: Awaited<ReturnType<typeof consoleAccessOf>> = null;
+  if (await isStaffListed(existing)) {
+    await setOrcanosAdmin(existing.id, orcanosAdmin ?? existing.role === 'admin');
+    access = await consoleAccessOf(existing);
+  }
   if (!access) {
     await logSecurityEvent('login_denied', {
       user: existing,
       accountName: account,
-      detail: { method, reason: 'not_platform_staff' },
+      detail: { method, reason: 'not_platform_staff', orcanos_admin: orcanosAdmin ?? null },
       success: false,
     });
     return Response.json(
-      { detail: `Platform console access requires an @${platformEmailDomain()} administrator account.` },
+      {
+        detail:
+          `Platform console access requires an @${platformEmailDomain()} account that is an Orcanos ` +
+          'administrator, or has permissions on the Staff screen.',
+      },
       { status: 403 },
     );
   }

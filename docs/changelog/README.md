@@ -9,6 +9,7 @@ the `release-management` convention.
 
 | Version | Date | Summary |
 |---|---|---|
+| `1.15.1` | 2026-12-06 | **Staff permissions** — Orcanos admin (`Is_admin` at sign-in) = full access; anyone else gets View / Change / Create / Ask Paul ticked on the Staff screen (`platform_settings` `console_access:<id>`, `console_admin:<id>`); below full only *Accounts*; routes use `requireAccess` (404 none / 403 too low). |
 | `1.15.0` | 2026-12-06 | **Console access levels** — Staff screen gives Admin or View / Change / Create / Ask Paul (nested, one level in `platform_settings` `console_access:<id>`); below Admin only *Accounts*; routes use `requireAccess` (404 none / 403 too low). |
 | `1.14.0` | 2026-11-26 | **Asset Management licence switch** (`allow_assets`, traceability-matrix 5.1.0): module pill *Asset Management* + tick on the Traceability panel (Modules, after Supplier Portal); opt-in, `supportsAssets` → 409 / hint on an instance without the column. |
 | `1.13.1` | 2026-11-18 | AWS defaults under `/traceability`, Staging EU-only (+ create guard for both regions), detailed *Test connection* errors, trimmed passwords, full-width inputs. |

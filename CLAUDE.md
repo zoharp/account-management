@@ -4,7 +4,7 @@ Read this before changing anything here. **This file is the source of truth** fo
 how to work in this repo; the other docs go deeper on one topic each.
 
 ### Current versions (update after every bump)
-- **App:** `1.15.0`
+- **App:** `1.15.1`
 
 Release history is **not** kept in this file — it is
 [`docs/changelog/CHANGELOG-v1.md`](docs/changelog/CHANGELOG-v1.md) (long form; v0.x in `CHANGELOG-v0.md`) and
@@ -372,16 +372,21 @@ on a `users` row; no more SQL editor. Things to keep:
 - Audited as `staff_added` / `staff_updated` / `staff_removed` (*Users & access* group).
 `auth_methods` and `PLATFORM_ACCOUNT` are still SQL-editor only.
 
-**Console access levels (1.15.0)** — Admin or View ⊂ Change ⊂ Create ⊂ Ask Paul (`lib/console-access-key.ts`).
-- **Admin = `users.role='admin'`, as before.** The four limited levels are master `platform_settings`
-  `console_access:<users.id>` (`lib/console-access.ts`) and keep `role='user'` — never give a limited
-  person `role='admin'`, that makes them a QMS platform admin too.
-- **One level, not flags** — the checkboxes are a view of it (`toggleFlag`).
-- Account routes use **`requireAccess(level)`**: 404 with no access, 403 with too little. Every other
-  route keeps `requirePlatformStaff()` (= Admin; limited staff get 404). A **new account route must pick
-  a level** — the table is in CHANGELOG-v1.md 1.15.0. Provisioning (billable) = Ask Paul; delete/move = Admin.
+**Console permissions (1.15.0, corrected 1.15.1)** — full access = **Orcanos `Is_admin` at sign-in**, not anything set here.
+Anyone else (Professional Services) gets the level ticked on the Staff screen: View ⊂ Change ⊂ Create ⊂
+Ask Paul (`lib/console-access-key.ts`); nothing ticked = refused. There is **no Admin box** — don't add one.
+- Master `platform_settings`: `console_access:<users.id>` `{level}` (Staff screen; existence = on the list)
+  and `console_admin:<users.id>` `{orcanos_admin, at}` (written at every sign-in, read every request) —
+  `lib/console-access.ts`. On the list = `role='admin'` (pre-1.15.0 staff) or a `console_access` row.
+- **New staff get `role='user'`** — `role='admin'` makes a QMS platform admin; never set it for a PS person.
+- `api/auth/local/login` **no longer refuses a non-Orcanos-admin**; `completeLogin` decides. Google/O365
+  record `role='admin'` as their "Orcanos admin" answer.
+- Account routes use **`requireAccess(level)`** (404 none / 403 too low); everything else
+  `requirePlatformStaff()` = full access. A **new account route must pick a level** (table: CHANGELOG-v1.md
+  1.15.0). Provisioning (billable) = Ask Paul; delete/move = full only.
 - The gate is the routes; the UI (`AccessContext`, `useCan`) only hides what would refuse.
-- Orcanos sign-in still requires Orcanos `Is_admin` for every level.
+- ⚠️ Dropping the `Is_admin` refusal widens who can *attempt* a sign-in to any listed row's Orcanos user,
+  admin or not; the tenant pin (`orcanos_account`) and the host allowlist are unchanged and still apply.
 
 ---
 

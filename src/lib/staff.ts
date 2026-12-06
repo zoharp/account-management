@@ -15,8 +15,8 @@
 
 import { platformEmailDomain } from './env';
 import { pgGet, pgPatch, pgPost } from './supabase';
-import { listLimitedAccess } from './console-access';
-import type { ConsoleAccess } from './console-access-key';
+import { listStoredAccess } from './console-access';
+import type { LimitedAccess } from './console-access-key';
 
 export interface StaffRow {
   id: number;
@@ -27,8 +27,12 @@ export interface StaffRow {
   orcanos_account: string | null;
   last_login_at: string | null;
   created_at: string | null;
-  /** 1.15.0 — 'admin' (role), a limited level (platform_settings) or null = no console access. */
-  access?: ConsoleAccess | null;
+  /** 1.15.0 — on the staff list: `role = 'admin'` (added before 1.15.0) or a Staff-screen row. */
+  listed?: boolean;
+  /** 1.15.0 — the ticked permissions, used when Orcanos does not call them an admin. */
+  level?: LimitedAccess | null;
+  /** 1.15.0 — what Orcanos `Is_admin` said at their last sign-in (null = never signed in since). */
+  orcanos_admin?: boolean | null;
 }
 
 const COLUMNS = 'id,email,display_name,role,orcanos_user_name,orcanos_account,last_login_at,created_at';
@@ -47,10 +51,18 @@ export async function listStaff(): Promise<StaffRow[]> {
   const rows = await pgGet<StaffRow[]>(
     `users?email=ilike.${encodeURIComponent(`*@${staffDomain()}`)}&select=${COLUMNS}&order=email.asc`,
   );
-  const limited = await listLimitedAccess();
+  const stored = await listStoredAccess();
   return rows
     .filter((r) => isStaffEmail(r.email ?? ''))
-    .map((r) => ({ ...r, access: r.role === 'admin' ? 'admin' : (limited[r.id] ?? null) }));
+    .map((r) => {
+      const a = stored[r.id];
+      return {
+        ...r,
+        listed: r.role === 'admin' || Boolean(a?.listed),
+        level: a?.level ?? null,
+        orcanos_admin: a?.orcanosAdminAt ? a.orcanosAdmin : null,
+      };
+    });
 }
 
 export async function getStaff(id: number): Promise<StaffRow | null> {
@@ -89,17 +101,12 @@ export async function upsertStaff(fields: {
   email: string;
   display_name: string;
   orcanos_user_name: string;
-  /**
-   * 'admin' for full access; 'user' for a limited level (1.15.0), whose level is then stored by
-   * `setLimitedAccess`. ⚠️ Adding an existing QMS admin with a limited level demotes them in QMS
-   * too — `role` is one column for both apps.
-   */
-  role: 'admin' | 'user';
 }): Promise<{ row: StaffRow; created: boolean; before: StaffRow | null }> {
   const existing = await findByEmail(fields.email);
   if (existing) {
+    // `role` is left alone (1.15.0): it is QMS's platform admin, and being on the staff list is now
+    // the `console_access` row the caller writes next.
     const patch: Record<string, unknown> = {
-      role: fields.role,
       orcanos_user_name: fields.orcanos_user_name,
     };
     if (fields.display_name) patch.display_name = fields.display_name;
@@ -113,7 +120,8 @@ export async function upsertStaff(fields: {
     email: fields.email.trim().toLowerCase(),
     display_name: fields.display_name || null,
     auth_method: 'orcanos',
-    role: fields.role,
+    // Never 'admin' (1.15.0): that would make a PS person a platform admin in QMS.
+    role: 'user',
     orcanos_user_name: fields.orcanos_user_name,
   });
   return { row: rows[0], created: true, before: null };
