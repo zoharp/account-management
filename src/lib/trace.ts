@@ -1120,8 +1120,10 @@ export async function getSiteStats(
   region: DataRegion,
   path = '',
   days = 30,
+  area = '',
 ): Promise<Record<string, unknown>> {
   const q = new URLSearchParams({ days: String(days) });
   if (path) q.set('path', path);
+  if (area) q.set('area', area);
   return call(region, `/api/admin/site/stats?${q.toString()}`);
 }

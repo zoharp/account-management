@@ -24,7 +24,19 @@ interface Stats {
   by_day: Row[]; by_hour: Row[]; scroll_reached: Record<string, number>; entry_pages: Row[];
   by_referrer: Row[]; by_country: Row[]; by_device: Row[]; by_language: Row[]; by_campaign: Row[];
   clicks: Row[]; bots: number;
+  area: string; areas: Record<string, number>; new_visitors: number;
+  by_region: Row[]; by_city: Row[]; by_network: Row[]; by_timezone: Row[];
 }
+
+// "EU" = the 27 EU members + Norway, Iceland, Liechtenstein, UK, Switzerland (server: landing_analytics.EU).
+const AREAS: [string, string, string][] = [
+  ['', 'All', 'Every visitor'],
+  ['eu', 'EU', 'The 27 EU countries + UK, Switzerland, Norway, Iceland, Liechtenstein'],
+  ['us', 'US', 'United States'],
+  ['il', 'IL', 'Israel'],
+  ['other', 'Other', 'Every other country, and visitors whose country is unknown'],
+];
+const AREA_KEY = 'website.area';
 
 const RANGES = [7, 30, 90, 365, 3650];
 const GRID2: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16 };
@@ -37,12 +49,15 @@ export default function WebsiteClient() {
   const [regions, setRegions] = useState<string[]>([]);
   const [days, setDays] = useState(30);
   const [path, setPath] = useState('');
+  const [area, setArea] = useState<string | null>(null);   // null until the saved choice is read (no SSR mismatch)
+  useEffect(() => { try { setArea(localStorage.getItem(AREA_KEY) || ''); } catch { setArea(''); } }, []);
   const [data, setData] = useState<Stats | null>(null);
   const [pageList, setPageList] = useState<PageRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState('');
 
   useEffect(() => {
+    if (area === null) return;
     let off = false;
     (async () => {
       setLoading(true);
@@ -51,6 +66,7 @@ export default function WebsiteClient() {
         const q = new URLSearchParams({ days: String(days) });
         if (region) q.set('region', region);
         if (path) q.set('path', path);
+        if (area) q.set('area', area);
         const res = await fetch(`/api/website?${q}`, { cache: 'no-store' });
         const d = await res.json();
         if (off) return;
@@ -68,7 +84,8 @@ export default function WebsiteClient() {
       if (!off) setLoading(false);
     })();
     return () => { off = true; };
-  }, [region, days, path]);
+  }, [region, days, path, area]);
+  const pickArea = (a: string) => { setArea(a); try { localStorage.setItem(AREA_KEY, a); } catch { /* private mode */ } };
 
   const t = data?.totals;
   const p = data?.previous;
@@ -103,6 +120,21 @@ export default function WebsiteClient() {
         </select>
       </div>
 
+      <div role="group" aria-label="Visitors from" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '4px 0 16px' }}>
+        {AREAS.map(([k, label, tip]) => {
+          const on = area === k;
+          const n = data?.areas?.[k || 'all'];
+          return (
+            <button key={k || 'all'} type="button" title={tip} aria-pressed={on} onClick={() => pickArea(k)}
+              style={{ padding: '5px 12px', borderRadius: 999, fontSize: 13, cursor: 'pointer',
+                border: `1px solid ${on ? INK : 'var(--border)'}`, fontWeight: on ? 600 : 400,
+                background: on ? INK : 'var(--bg-surface)', color: on ? '#fff' : 'var(--text-primary)' }}>
+              {label}{n !== undefined && <span style={{ opacity: 0.75, marginLeft: 6 }}>{n}</span>}
+            </button>
+          );
+        })}
+      </div>
+
       {err && <p className="acl-error">{err}</p>}
       {loading && !data && <p className="acl-empty">Loading…</p>}
 
@@ -117,6 +149,7 @@ export default function WebsiteClient() {
             ['Avg. time on page', dur(t.avg_seconds)],
             ['Avg. scroll depth', `${t.avg_scroll}%`],
             ['Bounce', `${t.bounce_pct}%`],
+            ['New visitors', data.new_visitors],
             ['Returning visitors', data.returning_visitors],
             ['Pages per visitor', data.pages_per_visitor],
             ['Log in clicks', t.login_clicks, p.login_clicks],
@@ -125,6 +158,31 @@ export default function WebsiteClient() {
           <div style={GRID2}>
             <AreaChart title="Page views per day" rows={days_} k="views" unit="views" />
             <AreaChart title="Walkthrough clicks per day" rows={days_} k="demo_clicks" unit="clicks" />
+            <AreaChart title="New visitors per day" rows={days_} k="new_visitors" unit="visitors" />
+            <AreaChart title="Returning visitors per day" rows={days_} k="returning_visitors" unit="visitors" />
+          </div>
+
+          <div className="app-card" style={{ padding: 16, marginBottom: 16 }}>
+            <h2 className="acl-section-title">Companies and networks <span className="acl-muted" style={{ fontWeight: 400, fontSize: 12 }}>
+              who owns the visitor's internet connection — a company name when they browse from the office, the provider at home or on mobile</span></h2>
+            {data.by_network.length === 0 ? <p className="acl-empty">—</p> : (
+              <div style={{ overflowX: 'auto' }}>
+                <table className="acl-table">
+                  <thead><tr><th>Network</th><th>Country</th><th>Views</th><th>Visitors</th><th>Pages</th></tr></thead>
+                  <tbody>
+                    {data.by_network.map((r, i) => (
+                      <tr key={i}>
+                        <td style={{ fontWeight: 500 }}>{r.network}</td><td>{r.country || '—'}</td>
+                        <td>{r.views}</td><td>{r.visitors}</td>
+                        <td className="acl-muted" style={{ fontSize: 12 }}>
+                          {String(r.pages || '').split(',').filter(Boolean).map(short).join(', ')}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
 
           {!path && (
@@ -188,6 +246,9 @@ export default function WebsiteClient() {
           <div style={GRID2}>
             <Breakdown title="Came from" rows={data.by_referrer} k="referrer" v="views" />
             <Breakdown title="Country" rows={data.by_country} k="country" v="views" />
+            <Breakdown title="City" rows={data.by_city.map((r) => ({ ...r, place: [r.city, r.region !== r.city ? r.region : '', r.country].filter(Boolean).join(', ') }))} k="place" v="views" />
+            <Breakdown title="Region / state" rows={data.by_region.map((r) => ({ ...r, place: `${r.region}, ${r.country}` }))} k="place" v="views" />
+            <Breakdown title="Time zone" rows={data.by_timezone} k="timezone" v="views" />
             <Breakdown title="Device" rows={data.by_device} k="device" v="views" />
             <Breakdown title="Language" rows={data.by_language} k="language" v="views" />
             {!path && <Breakdown title="First page of the visit" rows={data.entry_pages.map((r) => ({ ...r, path: short(String(r.path)) }))} k="path" v="visitors" />}
@@ -212,7 +273,9 @@ export default function WebsiteClient() {
             )}
           </div>
           <p className="acl-muted" style={{ fontSize: 12, marginTop: 12 }}>
-            {data.bots} bot view{data.bots === 1 ? '' : 's'} left out. A bounce = left within 10 s without clicking.
+            {data.bots} bot view{data.bots === 1 ? '' : 's'} left out. Location and network come from the IP address
+            (city-level, often the provider&apos;s city); the address itself is never stored.
+            A new visitor = first visit ever falls in this period. A bounce = left within 10 s without clicking.
             Conversion = views with a walkthrough click. IP geolocation by DB-IP (db-ip.com).
           </p>
         </div>
