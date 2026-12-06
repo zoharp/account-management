@@ -15,6 +15,8 @@
 
 import { platformEmailDomain } from './env';
 import { pgGet, pgPatch, pgPost } from './supabase';
+import { listLimitedAccess } from './console-access';
+import type { ConsoleAccess } from './console-access-key';
 
 export interface StaffRow {
   id: number;
@@ -25,6 +27,8 @@ export interface StaffRow {
   orcanos_account: string | null;
   last_login_at: string | null;
   created_at: string | null;
+  /** 1.15.0 — 'admin' (role), a limited level (platform_settings) or null = no console access. */
+  access?: ConsoleAccess | null;
 }
 
 const COLUMNS = 'id,email,display_name,role,orcanos_user_name,orcanos_account,last_login_at,created_at';
@@ -43,7 +47,10 @@ export async function listStaff(): Promise<StaffRow[]> {
   const rows = await pgGet<StaffRow[]>(
     `users?email=ilike.${encodeURIComponent(`*@${staffDomain()}`)}&select=${COLUMNS}&order=email.asc`,
   );
-  return rows.filter((r) => isStaffEmail(r.email ?? ''));
+  const limited = await listLimitedAccess();
+  return rows
+    .filter((r) => isStaffEmail(r.email ?? ''))
+    .map((r) => ({ ...r, access: r.role === 'admin' ? 'admin' : (limited[r.id] ?? null) }));
 }
 
 export async function getStaff(id: number): Promise<StaffRow | null> {
@@ -82,11 +89,17 @@ export async function upsertStaff(fields: {
   email: string;
   display_name: string;
   orcanos_user_name: string;
+  /**
+   * 'admin' for full access; 'user' for a limited level (1.15.0), whose level is then stored by
+   * `setLimitedAccess`. ⚠️ Adding an existing QMS admin with a limited level demotes them in QMS
+   * too — `role` is one column for both apps.
+   */
+  role: 'admin' | 'user';
 }): Promise<{ row: StaffRow; created: boolean; before: StaffRow | null }> {
   const existing = await findByEmail(fields.email);
   if (existing) {
     const patch: Record<string, unknown> = {
-      role: 'admin',
+      role: fields.role,
       orcanos_user_name: fields.orcanos_user_name,
     };
     if (fields.display_name) patch.display_name = fields.display_name;
@@ -100,7 +113,7 @@ export async function upsertStaff(fields: {
     email: fields.email.trim().toLowerCase(),
     display_name: fields.display_name || null,
     auth_method: 'orcanos',
-    role: 'admin',
+    role: fields.role,
     orcanos_user_name: fields.orcanos_user_name,
   });
   return { row: rows[0], created: true, before: null };

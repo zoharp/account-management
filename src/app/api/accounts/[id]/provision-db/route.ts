@@ -13,7 +13,7 @@
  * where the account already lives.
  */
 
-import { requirePlatformStaff } from '@/lib/session';
+import { requireAccess } from '@/lib/session';
 import { accountCiFilter, pgGet } from '@/lib/supabase';
 import { logSecurityEvent } from '@/lib/audit';
 import { hasAskPaulDatabase } from '@/lib/modules';
@@ -32,7 +32,7 @@ export const dynamic = 'force-dynamic';
 type Ctx = { params: Promise<{ id: string }> };
 
 export async function POST(_req: Request, ctx: Ctx) {
-  const { user, error } = await requirePlatformStaff();
+  const { user, error } = await requireAccess('ask_paul');
   if (error) return error;
 
   const { id } = await ctx.params;

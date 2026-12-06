@@ -16,7 +16,7 @@
  * Next resolves those first (CLAUDE.md, "Route precedence").
  */
 
-import { requirePlatformStaff } from '@/lib/session';
+import { requireAccess, requirePlatformStaff } from '@/lib/session';
 import { logSecurityEvent } from '@/lib/audit';
 import { pgGet } from '@/lib/supabase';
 import {
@@ -69,7 +69,7 @@ function failed(e: unknown) {
 }
 
 export async function GET(_req: Request, ctx: { params: Promise<{ tenant: string }> }) {
-  const { error } = await requirePlatformStaff();
+  const { error } = await requireAccess('view');
   if (error) return error;
   if (!(await traceConfigured())) return notConnected();
 
@@ -146,7 +146,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ tenant: string
 }
 
 export async function PUT(req: Request, ctx: { params: Promise<{ tenant: string }> }) {
-  const { user, error } = await requirePlatformStaff();
+  const { user, error } = await requireAccess('change');
   if (error) return error;
   if (!(await traceConfigured())) return notConnected();
 

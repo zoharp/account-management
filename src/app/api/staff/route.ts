@@ -1,6 +1,7 @@
 /**
  * GET  /api/staff — everyone on the staff email domain, with whether they can sign in.
- * POST /api/staff — add a person (or re-admit an existing `users` row with that email).
+ * POST /api/staff — add a person (or re-admit an existing `users` row with that email), with an
+ *                   `access` level (1.15.0): admin | ask_paul | create | change | view. Default admin.
  *
  * See `lib/staff.ts`. Being an Orcanos admin is still required at sign-in (`Is_admin`,
  * checked by `api/auth/local/login`); this only supplies the master row the gate needs.
@@ -9,6 +10,8 @@
 import { requirePlatformStaff } from '@/lib/session';
 import { isStaffEmail, listStaff, staffDomain, upsertStaff, usernameTakenBy } from '@/lib/staff';
 import { logSecurityEvent } from '@/lib/audit';
+import { setLimitedAccess } from '@/lib/console-access';
+import { isConsoleAccess, type ConsoleAccess } from '@/lib/console-access-key';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -32,7 +35,12 @@ export async function POST(req: Request) {
     email?: string;
     display_name?: string;
     orcanos_user_name?: string;
+    access?: string;
   };
+  const access: ConsoleAccess = body.access === undefined ? 'admin' : (body.access as ConsoleAccess);
+  if (!isConsoleAccess(access)) {
+    return Response.json({ detail: 'Pick an access level: Admin, Create + Ask Paul, Create, Change or View.' }, { status: 400 });
+  }
   const email = (body.email ?? '').trim().toLowerCase();
   const username = (body.orcanos_user_name ?? '').trim();
   const displayName = (body.display_name ?? '').trim().slice(0, 200);
@@ -59,18 +67,21 @@ export async function POST(req: Request) {
       email,
       display_name: displayName,
       orcanos_user_name: username,
+      role: access === 'admin' ? 'admin' : 'user',
     });
+    await setLimitedAccess(row.id, access === 'admin' ? null : access, user.email);
     await logSecurityEvent('staff_added', {
       user,
       detail: {
         staff_id: row.id,
         email: row.email,
         orcanos_user_name: row.orcanos_user_name,
+        access,
         created,
         ...(before ? { previous_role: before.role, previous_orcanos_user_name: before.orcanos_user_name } : {}),
       },
     });
-    return Response.json({ staff: row, created });
+    return Response.json({ staff: { ...row, access }, created });
   } catch (e) {
     return Response.json({ detail: e instanceof Error ? e.message : String(e) }, { status: 502 });
   }

@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import AccountManageModal from './AccountManageModal';
+import { AccessProvider } from './AccessContext';
+import { can, type ConsoleAccess } from '@/lib/console-access-key';
 import CreateAccountModal from './CreateAccountModal';
 import { isRegulatoryModule, MODULES } from '@/lib/module-catalog';
 import { ASK_PAUL_URLS, REGION_LABELS, coerceRegion } from '@/lib/regions';
@@ -38,7 +40,10 @@ import type { AccountKind, MergedAccountRow, ModuleKey, TraceSourceStatus } from
  * Carried over from the QMS original: click-to-toggle status pill, two-step
  * inline delete, cost opens billing, and load failures are SHOWN.
  */
-export default function AccountsClient() {
+export default function AccountsClient({ access = 'admin' }: { access?: ConsoleAccess }) {
+  // 1.15.0 — what this person may do. The routes enforce it; this only hides what would refuse.
+  const canChange = can(access, 'change');
+  const canCreate = can(access, 'create');
   const [accounts, setAccounts] = useState<MergedAccountRow[]>([]);
   const [trace, setTrace] = useState<TraceSourceStatus | null>(null);
   const [loading, setLoading] = useState(true);
@@ -163,7 +168,7 @@ export default function AccountsClient() {
   const kindCount = (k: AccountKind) => accounts.filter((a) => a.kind === k).length;
 
   return (
-    <>
+    <AccessProvider value={access}>
       <div className="app-page-header">
         <div>
           <h1>Accounts</h1>
@@ -172,9 +177,11 @@ export default function AccountsClient() {
             status and spend.
           </p>
         </div>
-        <button className="btn-primary" onClick={() => setCreateOpen(true)}>
-          + Create Account
-        </button>
+        {canCreate && (
+          <button className="btn-primary" onClick={() => setCreateOpen(true)}>
+            + Create Account
+          </button>
+        )}
       </div>
 
       {trace?.message && (
@@ -266,6 +273,7 @@ export default function AccountsClient() {
                         value={row.kind}
                         aria-label={`Type of ${row.account_name}`}
                         title="Customer, Partner, Demo or Sandbox — used to filter Accounts and Usage. Changes nothing else."
+                        disabled={!canChange}
                         onChange={(e) => void setKind(row, e.target.value as AccountKind)}
                       >
                         {ACCOUNT_KINDS.map((k) => (
@@ -309,6 +317,7 @@ export default function AccountsClient() {
                         row={row}
                         trace={trace}
                         busy={busy}
+                        readOnly={!canChange}
                         onToggle={(key, next) => void toggleModule(row, key, next)}
                       />
                     </td>
@@ -386,6 +395,7 @@ export default function AccountsClient() {
           // traceability tenant occupy the same namespace here, and reusing
           // either produces a row that is not the account that was just created.
           existingNames={accounts.flatMap((a) => [a.account_name, a.tenant ?? ''])}
+          canProvision={can(access, 'ask_paul')}
           onClose={() => setCreateOpen(false)}
           onCreated={() => {
             setCreateOpen(false);
@@ -413,7 +423,7 @@ export default function AccountsClient() {
           {toast}
         </div>
       )}
-    </>
+    </AccessProvider>
   );
 }
 
@@ -576,11 +586,14 @@ function ModulesCell({
   row,
   trace,
   busy,
+  readOnly,
   onToggle,
 }: {
   row: MergedAccountRow;
   trace: TraceSourceStatus | null;
   busy: string | null;
+  /** View-only access (1.15.0): the switches show state and cannot be flipped. */
+  readOnly?: boolean;
   onToggle: (key: ModuleKey, next: boolean) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -649,7 +662,7 @@ function ModulesCell({
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        title="Change module licences"
+        title={readOnly ? 'Module licences (view only)' : 'Change module licences'}
       >
         {licensed.length === 0 ? (
           <span className="acl-muted">No modules</span>
@@ -680,7 +693,7 @@ function ModulesCell({
               label={m.label}
               state={row.modules[m.key]}
               busy={busy === `${row.key}:${m.key}`}
-              reason={disabledReason(row, m.key, trace)}
+              reason={readOnly ? 'Your access is View only — ask an Admin for Change.' : disabledReason(row, m.key, trace)}
               note={scopeNote(row, m.key, trace)}
               onToggle={(next) => onToggle(m.key, next)}
             />

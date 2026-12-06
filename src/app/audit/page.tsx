@@ -8,7 +8,8 @@ export const dynamic = 'force-dynamic';
 
 export default async function AuditPage() {
   const user = await getCurrentUser();
-  if (!isPlatformStaff(user)) redirect('/login');
+  // Admin only. Limited staff (1.15.0) have only Accounts.
+  if (!isPlatformStaff(user)) redirect(user ? '/accounts' : '/login');
 
   return (
     <AppShell active="audit" userEmail={user!.email} version={appVersion()}>

@@ -39,7 +39,7 @@
  * something that looks like an id (CLAUDE.md, "Route precedence").
  */
 
-import { requirePlatformStaff } from '@/lib/session';
+import { requireAccess } from '@/lib/session';
 import { pgGet, pgPatch } from '@/lib/supabase';
 import { coerceRegion, DEFAULT_REGION } from '@/lib/regions';
 import { logSecurityEvent } from '@/lib/audit';
@@ -131,7 +131,7 @@ const MODULE_COLUMN: Record<
 };
 
 export async function PUT(req: Request) {
-  const { user, error } = await requirePlatformStaff();
+  const { user, error } = await requireAccess('change');
   if (error) return error;
 
   const body = (await req.json().catch(() => ({}))) as {

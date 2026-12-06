@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.15.0",
+    "date": "2026-12-06",
+    "changes": [
+      "✨ **Access levels for staff.** On the *Staff* screen each person now gets Admin or a limited access: **View** (see accounts, change nothing), **Change** (edit existing accounts, including module licences), **Create** (also create accounts, without a database) and **Ask Paul** (also create Ask Paul databases). The boxes tick and untick each other — Ask Paul needs Create, Create includes Change.",
+      "🔒 Anyone below Admin sees only the *Accounts* screen. Deleting and moving accounts stay Admin-only, and a limited level does not make anyone an admin in Ask Paul.",
+      "✨ *Restore* now gives a removed person View access; tick more boxes if they need it."
+    ]
+  },
+  {
     "version": "1.14.0",
     "date": "2026-11-26",
     "changes": [

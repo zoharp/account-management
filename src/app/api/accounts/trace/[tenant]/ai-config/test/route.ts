@@ -11,7 +11,7 @@
  * why the tenant travels with the request.
  */
 
-import { requirePlatformStaff } from '@/lib/session';
+import { requireAccess } from '@/lib/session';
 import { logSecurityEvent } from '@/lib/audit';
 import { testTraceAiConfig, traceConfigured, traceRegionOf, TraceApiError } from '@/lib/trace';
 
@@ -19,7 +19,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request, ctx: { params: Promise<{ tenant: string }> }) {
-  const { user, error } = await requirePlatformStaff();
+  const { user, error } = await requireAccess('change');
   if (error) return error;
   if (!(await traceConfigured())) {
     return Response.json(

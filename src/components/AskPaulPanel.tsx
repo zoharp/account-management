@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Check from './Check';
+import { useCan } from './AccessContext';
 import TestResult from './TestResult';
 import { ASK_PAUL_NEEDS_DB_HINT, type TraceRow, type TraceSettingsResponse } from '@/lib/trace-ui';
 import type { AccountRow, ConnectionTestResult, DataRegion } from '@/lib/types';
@@ -63,6 +64,8 @@ interface JobView {
  *     tenant's current licences survive. The create form's ticks would rewrite
  *     every one of them — which is why this is not just "use Create account".
  */
+const NO_PROVISION = 'Creating an Ask Paul database needs Ask Paul access (Staff screen).';
+
 export default function AskPaulPanel({
   accountId,
   accountName,
@@ -81,6 +84,7 @@ export default function AskPaulPanel({
   onSaved: (patch?: Partial<AccountRow>) => void;
   onClose: () => void;
 }) {
+  const canProvision = useCan('ask_paul');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [account, setAccount] = useState<AccountRow | null>(null);
@@ -547,7 +551,8 @@ export default function AskPaulPanel({
                 type="button"
                 className="btn-primary"
                 onClick={() => void createDatabase()}
-                disabled={provisioning || Boolean(jobId)}
+                disabled={provisioning || Boolean(jobId) || !canProvision}
+                title={canProvision ? undefined : NO_PROVISION}
               >
                 {provisioning ? 'Creating…' : 'Create Ask Paul database'}
               </button>
@@ -621,7 +626,8 @@ export default function AskPaulPanel({
                   type="button"
                   className="btn-primary"
                   onClick={() => void createDatabase()}
-                  disabled={provisioning || Boolean(jobId)}
+                  disabled={provisioning || Boolean(jobId) || !canProvision}
+                  title={canProvision ? undefined : NO_PROVISION}
                 >
                   {provisioning ? 'Creating…' : 'Create Ask Paul database'}
                 </button>

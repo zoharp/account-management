@@ -4,7 +4,7 @@
  * for why this never triggers a backup or a restore.
  */
 
-import { requirePlatformStaff } from '@/lib/session';
+import { requireAccess } from '@/lib/session';
 import { pgGet } from '@/lib/supabase';
 import { fetchBackupStatus, projectRefFromHost } from '@/lib/backups';
 import { supabaseUrl } from '@/lib/env';
@@ -35,7 +35,7 @@ async function mapWithConcurrency<T, R>(
 }
 
 export async function GET() {
-  const { error } = await requirePlatformStaff();
+  const { error } = await requireAccess('view');
   if (error) return error;
 
   const masterRef = projectRefFromHost(supabaseUrl());

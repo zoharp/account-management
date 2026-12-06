@@ -42,9 +42,12 @@ interface JobView {
 
 export default function CreateAccountModal({
   existingNames,
+  canProvision = true,
   onCreated,
   onClose,
 }: {
+  /** 1.15.0 — Create without Ask Paul access cannot create a database (the route refuses it too). */
+  canProvision?: boolean;
   /**
    * Every name already taken — master account names AND traceability tenants,
    * since a new account whose name collides with a tenant would merge into that
@@ -542,12 +545,19 @@ export default function CreateAccountModal({
                 type="checkbox"
                 checked={provisionDb}
                 onChange={(e) => setProvisionDb(e.target.checked)}
-                disabled={creating || done}
+                disabled={creating || done || !canProvision}
               />
               <span>
                 Provision a dedicated Supabase database now — takes 1–2 minutes.
               </span>
             </label>
+            {!canProvision && (
+              <p className="acl-hint">
+                Your access does not include creating Ask Paul databases. Create the account
+                without one; an Admin or someone with Ask Paul access can add it later from the
+                account&rsquo;s <em>Ask Paul</em> tab.
+              </p>
+            )}
             {provisionDb && (
               <p className="acl-hint">
                 ⚠️ Provisioning creates a <strong>real, billable</strong> Supabase project before

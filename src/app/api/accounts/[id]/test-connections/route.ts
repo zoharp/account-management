@@ -6,7 +6,7 @@
  * nothing to test — the UI renders that as a neutral note rather than a failure.
  */
 
-import { requirePlatformStaff } from '@/lib/session';
+import { requireAccess } from '@/lib/session';
 import { pgGet } from '@/lib/supabase';
 import { testOrcanosConnection, testVectorConnection } from '@/lib/connections';
 import { logSecurityEvent } from '@/lib/audit';
@@ -34,7 +34,7 @@ const COLUMNS = [
 const NOT_CONFIGURED: ConnectionTestResult = { success: null, message: 'Not configured' };
 
 export async function POST(_req: Request, ctx: { params: Promise<{ id: string }> }) {
-  const { user, error } = await requirePlatformStaff();
+  const { user, error } = await requireAccess('view');
   if (error) return error;
 
   const { id } = await ctx.params;

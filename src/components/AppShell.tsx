@@ -6,6 +6,7 @@ import Link from 'next/link';
 import OrcanosLogo from './OrcanosLogo';
 import ReleaseNotesModal from './ReleaseNotesModal';
 import { TRACE_DB_LABELS, type TraceEnvSummary } from '@/lib/trace-env-key';
+import { ACCESS_LABELS, type ConsoleAccess } from '@/lib/console-access-key';
 
 /**
  * The standing chrome. In QMS the Accounts panel was a modal launched from the
@@ -23,13 +24,20 @@ export default function AppShell({
   active,
   userEmail,
   version,
+  access = 'admin',
 }: {
   children: React.ReactNode;
   active: 'accounts' | 'staff' | 'credits' | 'environment' | 'presentations' | 'website' | 'usage' | 'audit' | 'disaster-recovery' | 'iso27001' | 'handbook';
   userEmail: string;
   /** From `appVersion()`, read server-side — see `lib/version.ts`. */
   version: string;
+  /**
+   * 1.15.0 — the caller's console access. Every page but Accounts is admin-only and leaves this
+   * at the default; anyone below Admin gets the Accounts item alone (the routes enforce it too).
+   */
+  access?: ConsoleAccess;
 }) {
+  const isAdmin = access === 'admin';
   const router = useRouter();
   const pathname = usePathname();
   const [showNotes, setShowNotes] = useState(false);
@@ -125,6 +133,7 @@ export default function AppShell({
           >
             Accounts
           </Link>
+          {isAdmin && (<>
           <Link
             href="/staff"
             className={`app-nav-item ${active === 'staff' ? 'app-nav-item--active' : ''}`}
@@ -185,21 +194,33 @@ export default function AppShell({
           >
             Handbook
           </Link>
+          </>)}
         </nav>
 
         <div className="app-sidebar-footer">
-          {env && (
-            <Link
-              href="/environment"
-              className={`env-banner ${env.production ? '' : 'env-banner--warn'}`}
-              title="Traceability environment this console reads and writes — click to change"
-            >
-              <span className="env-banner-k">Traceability</span>
-              <span>{env.label.replace(/\s*\+.*$/, '')}</span>
-              <span className="env-banner-db">{TRACE_DB_LABELS[env.db]}</span>
-            </Link>
-          )}
-          <div className="app-user">{userEmail}</div>
+          {env && (() => {
+            const inner = (
+              <>
+                <span className="env-banner-k">Traceability</span>
+                <span>{env.label.replace(/\s*\+.*$/, '')}</span>
+                <span className="env-banner-db">{TRACE_DB_LABELS[env.db]}</span>
+              </>
+            );
+            const cls = `env-banner ${env.production ? '' : 'env-banner--warn'}`;
+            // Only an Admin can change the environment, so only for them is it a link.
+            return isAdmin ? (
+              <Link href="/environment" className={cls}
+                    title="Traceability environment this console reads and writes — click to change">
+                {inner}
+              </Link>
+            ) : (
+              <div className={cls} title="Traceability environment this console reads and writes">{inner}</div>
+            );
+          })()}
+          <div className="app-user">
+            {userEmail}
+            {!isAdmin && <div className="app-user-access">Access: {ACCESS_LABELS[access]}</div>}
+          </div>
           <button className="app-nav-item" onClick={signOut}>
             Sign out
           </button>

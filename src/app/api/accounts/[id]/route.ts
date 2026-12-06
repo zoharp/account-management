@@ -6,7 +6,7 @@
  * Ports `GET|PATCH|DELETE /admin/accounts/{account_id}` from backend/api.py.
  */
 
-import { requirePlatformStaff } from '@/lib/session';
+import { requireAccess, requirePlatformStaff } from '@/lib/session';
 import { pgDelete, pgGet, pgPatch } from '@/lib/supabase';
 import { encryptSecret } from '@/lib/crypto';
 import { logSecurityEvent } from '@/lib/audit';
@@ -79,7 +79,7 @@ const SECRET_FIELDS: Record<string, string> = {
 type Ctx = { params: Promise<{ id: string }> };
 
 export async function GET(_req: Request, ctx: Ctx) {
-  const { error } = await requirePlatformStaff();
+  const { error } = await requireAccess('view');
   if (error) return error;
 
   const { id } = await ctx.params;
@@ -105,7 +105,7 @@ export async function GET(_req: Request, ctx: Ctx) {
 }
 
 export async function PATCH(req: Request, ctx: Ctx) {
-  const { user, error } = await requirePlatformStaff();
+  const { user, error } = await requireAccess('change');
   if (error) return error;
 
   const { id } = await ctx.params;

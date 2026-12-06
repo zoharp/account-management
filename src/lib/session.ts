@@ -17,6 +17,8 @@ import { SignJWT, jwtVerify } from 'jose';
 import { jwtSecret, platformEmailDomain } from './env';
 import { pgGet } from './supabase';
 import type { PlatformUser } from './types';
+import { getLimitedAccess } from './console-access';
+import { ACCESS_LABELS, can, type ConsoleAccess } from './console-access-key';
 
 export const SESSION_COOKIE = 'session_token';
 const TOKEN_EXPIRE_HOURS = 24;
@@ -113,7 +115,59 @@ export function isPlatformStaff(user: PlatformUser | null): boolean {
 }
 
 /**
+ * What this user may do in the console (1.15.0): `admin` (role, as before), a limited level
+ * stored in `platform_settings` (View / Change / Create / Create + Ask Paul — `console-access-key.ts`),
+ * or `null`. The staff email domain is required for every level, limited ones included.
+ */
+export async function consoleAccessOf(user: PlatformUser | null): Promise<ConsoleAccess | null> {
+  if (!user) return null;
+  const domain = platformEmailDomain().toLowerCase();
+  if (!(user.email ?? '').toLowerCase().endsWith(`@${domain}`)) return null;
+  if (user.role === 'admin') return 'admin';
+  return getLimitedAccess(user.id);
+}
+
+/** For server pages: the signed-in user and their access, or null when they have none. */
+export async function getConsoleUser(): Promise<{ user: PlatformUser; access: ConsoleAccess } | null> {
+  const user = await getCurrentUser();
+  const access = await consoleAccessOf(user);
+  return user && access ? { user, access } : null;
+}
+
+/**
+ * Route-handler guard for the account routes, which limited staff may reach.
+ *
+ * No console access at all → **404**, same as `requirePlatformStaff` (a stranger still cannot tell
+ * the route exists). Some access but not enough → **403** with the level needed, because that
+ * person can already see the screen and needs to know why the button refused.
+ */
+export async function requireAccess(
+  need: ConsoleAccess,
+): Promise<
+  | { user: PlatformUser; access: ConsoleAccess; error: null }
+  | { user: null; access: null; error: Response }
+> {
+  const user = await getCurrentUser();
+  const access = await consoleAccessOf(user);
+  if (!user || !access) {
+    return { user: null, access: null, error: Response.json({ detail: 'Not found' }, { status: 404 }) };
+  }
+  if (!can(access, need)) {
+    return {
+      user: null,
+      access: null,
+      error: Response.json(
+        { detail: `Your console access (${ACCESS_LABELS[access]}) does not allow this — it needs ${ACCESS_LABELS[need]}.` },
+        { status: 403 },
+      ),
+    };
+  }
+  return { user, access, error: null };
+}
+
+/**
  * Route-handler guard. Returns the user, or a Response to return as-is.
+ * **Admin only** — limited staff get the same 404 as a stranger.
  *
  * Answers **404**, not 403, exactly as `require_orcanos_admin` does — a
  * non-staff caller cannot tell these routes exist. Keep it that way.

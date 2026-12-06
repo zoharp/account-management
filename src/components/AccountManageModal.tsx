@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useCan } from './AccessContext';
 import OrcanosPanel from './OrcanosPanel';
 import TraceabilityPanel from './TraceabilityPanel';
 import AskPaulPanel from './AskPaulPanel';
@@ -67,6 +68,8 @@ export default function AccountManageModal({
   onDeleted: () => void;
 }) {
   const [tab, setTab] = useState<TabKey>('overview');
+  // 1.15.0 — View-only staff see every tab with every control disabled (the routes refuse anyway).
+  const canChange = useCan('change');
 
   const hasMaster = Boolean(row.id);
   const hasTrace = Boolean(row.tenant && trace?.available);
@@ -161,9 +164,22 @@ export default function AccountManageModal({
           ))}
         </div>
 
+        {!canChange && tab !== 'overview' && tab !== 'spend' && (
+          <p className="acl-hint acl-readonly-note">
+            View only — your console access cannot change this account.
+          </p>
+        )}
+
         {tab === 'overview' && (
           <Overview row={row} onChanged={onChanged} onDeleted={onDeleted} onClose={onClose} />
         )}
+
+        {tab === 'spend' && <SpendPanel accountId={row.id ?? null} tenant={row.tenant ?? null} />}
+
+        {/* A disabled fieldset disables every input and button inside it, so a View-only person
+            gets the same screens as everyone else without a save button that would only 403.
+            Spend has nothing to save and stays live (its filters). */}
+        <fieldset className="acl-readonly" disabled={!canChange}>
 
         {tab === 'orcanos' && row.id && (
           <OrcanosPanel
@@ -196,7 +212,6 @@ export default function AccountManageModal({
           />
         )}
 
-        {tab === 'spend' && <SpendPanel accountId={row.id ?? null} tenant={row.tenant ?? null} />}
 
         {tab === 'credits' && (
           <CreditLimitsPanel
@@ -206,6 +221,7 @@ export default function AccountManageModal({
             region={row.region ?? null}
           />
         )}
+        </fieldset>
       </div>
     </div>
   );
@@ -233,6 +249,8 @@ function Overview({
    * is one deliberate click away and nothing else changes.
    */
   const [moveOpen, setMoveOpen] = useState(false);
+  // Moving and deleting an account are Admin-only (1.15.0) — the two irreversible acts here.
+  const isAdmin = useCan('admin');
 
   return (
     <div className="acl-detail-body">
@@ -279,7 +297,7 @@ function Overview({
 
       {/* Its own section rather than a nested one, so the collapsed state is a
           single quiet line and the expanded state is a full-width block. */}
-      {!moveOpen ? (
+      {!isAdmin ? null : !moveOpen ? (
         <div className="acl-section">
           <button className="acl-disclosure" onClick={() => setMoveOpen(true)}>
             Move this account to another region…
@@ -324,7 +342,7 @@ function Overview({
         </ul>
       </div>
 
-      <DeleteAccountPanel row={row} onDeleted={onDeleted} onClose={onClose} />
+      {isAdmin && <DeleteAccountPanel row={row} onDeleted={onDeleted} onClose={onClose} />}
     </div>
   );
 }

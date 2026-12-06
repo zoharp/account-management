@@ -4,7 +4,7 @@
  * caller passes the platform-staff gate, which is what the UI keys off.
  */
 
-import { getCurrentUser, isPlatformStaff } from '@/lib/session';
+import { consoleAccessOf, getCurrentUser, isPlatformStaff } from '@/lib/session';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -21,5 +21,7 @@ export async function GET() {
       role: user.role,
     },
     is_platform_staff: isPlatformStaff(user),
+    /** 1.15.0 — 'admin' | 'ask_paul' | 'create' | 'change' | 'view' | null. */
+    access: await consoleAccessOf(user),
   });
 }

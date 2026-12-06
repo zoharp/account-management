@@ -7,7 +7,7 @@
  * Static segment beside `api/accounts/[id]` — Next resolves static first (CLAUDE.md, behaviour 6).
  */
 
-import { requirePlatformStaff } from '@/lib/session';
+import { requireAccess } from '@/lib/session';
 import { listAccountKinds, normaliseKindKey, parseKind, setAccountKind } from '@/lib/account-kind';
 import { logSecurityEvent } from '@/lib/audit';
 import { ACCOUNT_KINDS } from '@/lib/account-kind-key';
@@ -16,13 +16,13 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const { error } = await requirePlatformStaff();
+  const { error } = await requireAccess('view');
   if (error) return error;
   return Response.json({ kinds: await listAccountKinds() });
 }
 
 export async function PUT(req: Request) {
-  const { user, error } = await requirePlatformStaff();
+  const { user, error } = await requireAccess('change');
   if (error) return error;
   const body = (await req.json().catch(() => ({}))) as { tenant?: unknown; kind?: unknown };
   const tenant = typeof body.tenant === 'string' ? normaliseKindKey(body.tenant) : '';

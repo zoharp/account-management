@@ -14,7 +14,7 @@
  * step it failed on (`retryProvisioning`), then ticks it as usual.
  */
 
-import { requirePlatformStaff } from '@/lib/session';
+import { requireAccess } from '@/lib/session';
 import {
   getJob,
   ProvisioningError,
@@ -33,7 +33,7 @@ export const maxDuration = 300;
 type Ctx = { params: Promise<{ jobId: string }> };
 
 export async function GET(_req: Request, ctx: Ctx) {
-  const { error } = await requirePlatformStaff();
+  const { error } = await requireAccess('view');
   if (error) return error;
 
   const { jobId } = await ctx.params;
@@ -44,7 +44,7 @@ export async function GET(_req: Request, ctx: Ctx) {
 }
 
 export async function POST(req: Request, ctx: Ctx) {
-  const { user, error } = await requirePlatformStaff();
+  const { user, error } = await requireAccess('ask_paul');
   if (error) return error;
 
   const { jobId } = await ctx.params;

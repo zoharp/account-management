@@ -14,7 +14,7 @@
  * Storage and resolution: lib/trace-env.ts. Staff only.
  */
 
-import { requirePlatformStaff } from '@/lib/session';
+import { requireAccess, requirePlatformStaff } from '@/lib/session';
 import { logSecurityEvent } from '@/lib/audit';
 import { encryptSecret } from '@/lib/crypto';
 import {
@@ -33,10 +33,13 @@ export const dynamic = 'force-dynamic';
 const REGIONS: DataRegion[] = ['us', 'eu'];
 
 export async function GET(req: Request) {
-  const { error } = await requirePlatformStaff();
+  // The banner summary is shown to everyone with console access (1.15.0) — a Change user
+  // editing licences must also see whether they are in staging. The full config stays admin-only.
+  const summary = Boolean(new URL(req.url).searchParams.get('summary'));
+  const { error } = summary ? await requireAccess('view') : await requirePlatformStaff();
   if (error) return error;
   try {
-    if (new URL(req.url).searchParams.get('summary')) return Response.json(await traceEnvSummary());
+    if (summary) return Response.json(await traceEnvSummary());
     const { stored, updated_at, updated_by, migrated } = await loadStoredTraceEnvs();
     return Response.json({ active: stored.active, envs: publicEnvs(stored), updated_at, updated_by, migrated });
   } catch (e) {

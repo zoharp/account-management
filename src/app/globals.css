@@ -2288,3 +2288,42 @@ a.btn-sm {
 .env-region .acl-label {
   width: 150px;
 }
+
+/* ── Console access (1.15.0) ─────────────────────────────────────────────── */
+/* The five nested boxes on the Staff screen, in one row that wraps. */
+.acl-access {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+
+.acl-access .acl-access-box {
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.acl-access .acl-access-box input[type='checkbox'] {
+  margin-top: 0;
+}
+
+/* A View-only operator's account window: every control inside is a disabled
+ * fieldset, so it reads as information, not as a form that refuses to save. */
+.acl-readonly {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.acl-readonly-note {
+  margin: 0 24px;
+}
+
+/* Who is signed in, under their email in the sidebar. */
+.app-user-access {
+  font-size: 11px;
+  color: var(--text-muted);
+}

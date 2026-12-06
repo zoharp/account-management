@@ -14,7 +14,7 @@
  *     saved password can never be sent to a client-chosen host.
  */
 
-import { requirePlatformStaff } from '@/lib/session';
+import { requireAccess } from '@/lib/session';
 import { pgGet } from '@/lib/supabase';
 import { orcanosTestLogin } from '@/lib/orcanos';
 import { logSecurityEvent } from '@/lib/audit';
@@ -24,7 +24,7 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 30;
 
 export async function POST(req: Request) {
-  const { user, error } = await requirePlatformStaff();
+  const { user, error } = await requireAccess('change');
   if (error) return error;
 
   const body = (await req.json().catch(() => ({}))) as {

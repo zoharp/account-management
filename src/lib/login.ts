@@ -8,7 +8,7 @@
 
 import { platformEmailDomain } from './env';
 import { findUserByEmail, touchUser } from './users';
-import { createSessionToken, isPlatformStaff, setSessionCookie } from './session';
+import { consoleAccessOf, createSessionToken, setSessionCookie } from './session';
 import { logSecurityEvent } from './audit';
 
 export async function completeLogin(
@@ -41,7 +41,9 @@ export async function completeLogin(
     );
   }
 
-  if (!isPlatformStaff(existing)) {
+  // Admin, or a limited level set on the Staff screen (1.15.0) — any console access signs in.
+  const access = await consoleAccessOf(existing);
+  if (!access) {
     await logSecurityEvent('login_denied', {
       user: existing,
       accountName: account,
@@ -66,7 +68,7 @@ export async function completeLogin(
   await logSecurityEvent('login_succeeded', {
     user,
     accountName: account,
-    detail: { method, app: 'account-management', ...extraDetail },
+    detail: { method, app: 'account-management', access, ...extraDetail },
   });
 
   return Response.json({

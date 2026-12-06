@@ -3,10 +3,12 @@
  * POST /api/accounts  — start provisioning a new account (returns a job).
  *
  * Ports `GET /admin/accounts` and `POST /admin/accounts` from backend/api.py.
- * Both answer 404 to a non-staff caller — see `requirePlatformStaff`.
+ * Both answer 404 to a caller with no console access — see `requireAccess` (GET needs View,
+ * POST needs Create, and Create + Ask Paul when it provisions a database).
  */
 
-import { requirePlatformStaff } from '@/lib/session';
+import { requireAccess } from '@/lib/session';
+import { can } from '@/lib/console-access-key';
 import { accountCiFilter, isUniqueViolation, pgGet, pgPost, pgRpc } from '@/lib/supabase';
 import { encryptSecret } from '@/lib/crypto';
 import { normalizeOrcanosUrl } from '@/lib/orcanos';
@@ -60,7 +62,7 @@ interface CostTotal {
 }
 
 export async function GET() {
-  const { user, error } = await requirePlatformStaff();
+  const { user, error } = await requireAccess('view');
   if (error) return error;
   void user;
 
@@ -213,7 +215,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const { user, error } = await requirePlatformStaff();
+  const { user, access, error } = await requireAccess('create');
   if (error) return error;
 
   const raw = (await req.json().catch(() => ({}))) as Record<string, unknown>;
@@ -321,6 +323,14 @@ export async function POST(req: Request) {
   // database can be added later — `PATCH /api/accounts/:id` already edits every
   // vector column, and Ask Paul stays unlicensed until it is.
   const provision = raw.provision === true || raw.provision === 'true';
+  // Creating the database bills a Supabase project — its own permission (1.15.0). The Ask Paul
+  // tab's "Create Ask Paul database" for a traceability-only tenant also comes through here.
+  if (provision && !can(access, 'ask_paul')) {
+    return Response.json(
+      { detail: 'Your console access does not include creating Ask Paul databases. Create the account without a database.' },
+      { status: 403 },
+    );
+  }
   const modules = (raw.modules ?? {}) as Partial<Record<ModuleKey, boolean>>;
 
   // Ask Paul is the one module that needs the database, so licensing it on an

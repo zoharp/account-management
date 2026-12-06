@@ -1,11 +1,21 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import {
+  ACCESS_LABELS,
+  flagsOf,
+  toggleFlag,
+  type AccessFlag,
+  type ConsoleAccess,
+} from '@/lib/console-access-key';
 
 /**
  * Who may sign in to this console. A person needs a row here AND to be an admin in the
  * Orcanos tenant they sign in against — this screen supplies the first; Orcanos the second.
- * Removing someone keeps their `users` row (shared with QMS) and only takes away `admin`.
+ * Removing someone keeps their `users` row (shared with QMS) and only takes away their access.
+ *
+ * Access (1.15.0): Admin does everything. Otherwise View / Change / Create / Ask Paul, which are
+ * nested — see `lib/console-access-key.ts` — so the boxes tick and untick each other.
  */
 
 interface StaffRow {
@@ -16,10 +26,48 @@ interface StaffRow {
   orcanos_user_name: string | null;
   orcanos_account: string | null;
   last_login_at: string | null;
+  access: ConsoleAccess | null;
+}
+
+const FLAGS: Array<{ key: AccessFlag; label: string; title: string }> = [
+  { key: 'admin', label: 'Admin', title: 'Everything: every screen, deleting and moving accounts, Staff. Also the platform admin in Ask Paul.' },
+  { key: 'view', label: 'View', title: 'See accounts, their settings and spend. Change nothing.' },
+  { key: 'change', label: 'Change', title: 'Edit existing accounts: module licences in traceability, settings, credentials, type, credit limits.' },
+  { key: 'create', label: 'Create', title: 'Create accounts — without an Ask Paul database. Includes Change.' },
+  { key: 'ask_paul', label: 'Ask Paul', title: 'Also create Ask Paul databases (a billable Supabase project). Needs Create.' },
+];
+
+/** The five boxes. Ticking one ticks what it needs; unticking one unticks what needs it. */
+function AccessChecks({
+  value,
+  disabled,
+  onChange,
+}: {
+  value: ConsoleAccess | null;
+  disabled?: boolean;
+  onChange: (next: ConsoleAccess | null) => void;
+}) {
+  const flags = flagsOf(value);
+  return (
+    <span className="acl-access">
+      {FLAGS.map((f) => (
+        <label key={f.key} className="acl-check acl-access-box" title={f.title}>
+          <input
+            type="checkbox"
+            checked={flags[f.key]}
+            // Under Admin the other four are implied, not choices.
+            disabled={disabled || (f.key !== 'admin' && flags.admin)}
+            onChange={(e) => onChange(toggleFlag(value, f.key, e.target.checked))}
+          />{' '}
+          {f.label}
+        </label>
+      ))}
+    </span>
+  );
 }
 
 function status(r: StaffRow): { label: string; cls: string } {
-  if (r.role !== 'admin') return { label: 'Removed', cls: 'acl-badge acl-badge--muted' };
+  if (!r.access) return { label: 'Removed', cls: 'acl-badge acl-badge--muted' };
   if (!r.orcanos_user_name) return { label: 'No Orcanos username', cls: 'acl-badge acl-badge--warn' };
   if (!r.orcanos_account) return { label: 'Not signed in yet', cls: 'acl-badge acl-badge--muted' };
   return { label: 'Can sign in', cls: 'acl-badge' };
@@ -34,6 +82,7 @@ export default function StaffClient() {
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
+  const [newAccess, setNewAccess] = useState<ConsoleAccess | null>('view');
   const [editing, setEditing] = useState<{ id: number; value: string } | null>(null);
   const [showRemoved, setShowRemoved] = useState(false);
 
@@ -80,14 +129,24 @@ export default function StaffClient() {
     const added = await call(
       '/api/staff',
       'POST',
-      { email, display_name: name, orcanos_user_name: username },
-      `${email} can now sign in with their Orcanos password, if they are an admin in Orcanos.`,
+      { email, display_name: name, orcanos_user_name: username, access: newAccess },
+      `${email} can now sign in (${ACCESS_LABELS[newAccess!]}) with their Orcanos password, if they are an admin in Orcanos.`,
     );
     if (added) {
       setEmail('');
       setName('');
       setUsername('');
+      setNewAccess('view');
     }
+  }
+
+  async function changeAccess(r: StaffRow, next: ConsoleAccess | null) {
+    if (next === null) return remove(r);
+    if (r.access === 'admin' && next !== 'admin' &&
+        !window.confirm(`Change ${r.email} from Admin to ${ACCESS_LABELS[next]}? This also removes their platform admin role in Ask Paul.`)) return;
+    if (next === 'admin' && r.access !== 'admin' &&
+        !window.confirm(`Make ${r.email} an Admin? Admins can do everything here, and become platform admins in Ask Paul too.`)) return;
+    await call(`/api/staff/${r.id}`, 'PATCH', { access: next }, `${r.email}: ${ACCESS_LABELS[next]}.`);
   }
 
   async function saveUsername() {
@@ -97,13 +156,14 @@ export default function StaffClient() {
   }
 
   async function remove(r: StaffRow) {
-    if (!window.confirm(`Remove console access for ${r.email}? This also removes their platform admin role in Ask Paul.`)) return;
+    const qms = r.access === 'admin' ? ' This also removes their platform admin role in Ask Paul.' : '';
+    if (!window.confirm(`Remove console access for ${r.email}?${qms}`)) return;
     await call(`/api/staff/${r.id}`, 'DELETE', undefined, `${r.email} can no longer sign in.`);
   }
 
-  const visible = (rows ?? []).filter((r) => showRemoved || r.role === 'admin');
-  const removedCount = (rows ?? []).filter((r) => r.role !== 'admin').length;
-  const canAdd = email.trim().toLowerCase().endsWith(`@${domain}`) && username.trim() !== '';
+  const visible = (rows ?? []).filter((r) => showRemoved || r.access);
+  const removedCount = (rows ?? []).filter((r) => !r.access).length;
+  const canAdd = email.trim().toLowerCase().endsWith(`@${domain}`) && username.trim() !== '' && newAccess !== null;
 
   return (
     <>
@@ -111,8 +171,9 @@ export default function StaffClient() {
         <div>
           <h1>Staff</h1>
           <p className="app-page-sub">
-            Who can sign in to this console. Each person also has to be an <b>admin in Orcanos</b>,
-            and signs in with their Orcanos password.
+            Who can sign in to this console, and what they may do. Each person also has to be an{' '}
+            <b>admin in Orcanos</b>, and signs in with their Orcanos password. Anyone but an Admin
+            sees only the Accounts screen.
           </p>
         </div>
       </div>
@@ -133,6 +194,16 @@ export default function StaffClient() {
           <label className="acl-label" htmlFor="st-name">Name <span className="acl-muted">(optional)</span></label>
           <input id="st-name" className="acl-input" value={name} onChange={(e) => setName(e.target.value)} />
         </div>
+        <div className="acl-field-row">
+          <span className="acl-label">Access</span>
+          <AccessChecks value={newAccess} disabled={busy} onChange={setNewAccess} />
+        </div>
+        <p className="acl-hint">
+          <b>View</b> sees accounts and changes nothing. <b>Change</b> edits existing accounts — module
+          licences, settings, credentials. <b>Create</b> also creates accounts, without a database.{' '}
+          <b>Ask Paul</b> also creates Ask Paul databases, which are billable. <b>Admin</b> does
+          everything, including deleting and moving accounts and every other screen.
+        </p>
         <p className="acl-hint">
           The username must be exactly the one they use to sign in to Orcanos. Their password is
           checked against it, not against what they type on the sign-in screen. They can then sign
@@ -163,6 +234,7 @@ export default function StaffClient() {
             <tr>
               <th>Email</th>
               <th>Orcanos username</th>
+              <th>Access</th>
               <th>Status</th>
               <th>Last sign-in</th>
               <th />
@@ -170,10 +242,10 @@ export default function StaffClient() {
           </thead>
           <tbody>
             {rows === null && (
-              <tr><td colSpan={5} className="acl-empty">Loading…</td></tr>
+              <tr><td colSpan={6} className="acl-empty">Loading…</td></tr>
             )}
             {rows && visible.length === 0 && (
-              <tr><td colSpan={5} className="acl-empty">Nobody yet.</td></tr>
+              <tr><td colSpan={6} className="acl-empty">Nobody yet.</td></tr>
             )}
             {visible.map((r) => {
               const st = status(r);
@@ -198,13 +270,21 @@ export default function StaffClient() {
                     )}
                   </td>
                   <td>
+                    <AccessChecks
+                      value={r.access}
+                      // Nobody changes their own access — the last admin could lock everyone out.
+                      disabled={busy || r.id === me}
+                      onChange={(next) => void changeAccess(r, next)}
+                    />
+                  </td>
+                  <td>
                     <span className={st.cls}>{st.label}</span>
                     {r.orcanos_account && <div className="acl-muted">tenant {r.orcanos_account}</div>}
                   </td>
                   <td className="acl-muted">{r.last_login_at ? new Date(r.last_login_at).toLocaleString() : '—'}</td>
                   <td>
                     <div className="acl-row-actions">
-                      {r.role === 'admin' ? (
+                      {r.access ? (
                         <>
                           {!isEditing && (
                             <button className="btn-sm" disabled={busy}
@@ -218,8 +298,9 @@ export default function StaffClient() {
                         </>
                       ) : (
                         <button className="btn-sm" disabled={busy}
-                                onClick={() => void call(`/api/staff/${r.id}`, 'PATCH', { role: 'admin' }, `${r.email} restored.`)}>
-                          Restore
+                                title="Gives View access back. Tick more boxes afterwards if they need it."
+                                onClick={() => void call(`/api/staff/${r.id}`, 'PATCH', { access: 'view' }, `${r.email} restored with View access.`)}>
+                          Restore (View)
                         </button>
                       )}
                     </div>

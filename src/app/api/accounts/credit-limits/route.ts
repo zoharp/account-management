@@ -11,7 +11,7 @@
  * Audited as `account_credit_limits_changed`. Staff only. Static segment beside `api/accounts/[id]`.
  */
 
-import { requirePlatformStaff } from '@/lib/session';
+import { requireAccess } from '@/lib/session';
 import { logSecurityEvent } from '@/lib/audit';
 import { normaliseKindKey } from '@/lib/account-kind';
 import {
@@ -34,7 +34,7 @@ const TENANT_RE = /^[a-z0-9._ -]{1,120}$/;
 const UUID_RE = /^[0-9a-f-]{36}$/i;
 
 export async function GET(req: Request) {
-  const { error } = await requirePlatformStaff();
+  const { error } = await requireAccess('view');
   if (error) return error;
   const url = new URL(req.url);
   const tenant = normaliseKindKey(url.searchParams.get('tenant') ?? '');
@@ -82,7 +82,7 @@ export async function GET(req: Request) {
 }
 
 export async function PUT(req: Request) {
-  const { user, error } = await requirePlatformStaff();
+  const { user, error } = await requireAccess('change');
   if (error) return error;
   const body = (await req.json().catch(() => ({}))) as { tenant?: unknown; limits?: unknown };
   const tenant = typeof body.tenant === 'string' ? normaliseKindKey(body.tenant) : '';

@@ -11,14 +11,14 @@
  * over the whole table, not over the returned page.
  */
 
-import { requirePlatformStaff } from '@/lib/session';
+import { requireAccess } from '@/lib/session';
 import { listTraceUsage, traceConfigured, traceRegionOf, TraceApiError } from '@/lib/trace';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: Request, ctx: { params: Promise<{ tenant: string }> }) {
-  const { error } = await requirePlatformStaff();
+  const { error } = await requireAccess('view');
   if (error) return error;
   if (!(await traceConfigured())) {
     return Response.json(
