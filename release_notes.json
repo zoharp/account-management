@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.15.3",
+    "date": "2026-12-07",
+    "changes": [
+      "🐛 The account window really scrolls now: 1.15.2's fix did not take in Chrome, so long tabs (Traceability, Ask Paul and the others) still ran out of the bottom of the window."
+    ]
+  },
+  {
     "version": "1.15.2",
     "date": "2026-12-07",
     "changes": [

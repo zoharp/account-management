@@ -2324,19 +2324,22 @@ a.btn-sm {
 
 /* A View-only operator's account window: every control inside is a disabled
  * fieldset, so it reads as information, not as a form that refuses to save. */
-/* The read-only fieldset sits between the modal (flex column) and the tab's own
-   .acl-detail-body (the scroll container). It must pass the height limit down:
-   a flex column that may shrink (min-height: 0), or the body never scrolls and
-   the panel spills out of the bottom of the modal. */
+/* Scroll container for the tabs wrapped in the read-only fieldset. Chrome does
+   not pass a flex height limit through a <fieldset> (verified headless: as a
+   flex column with min-height:0 its child still grew to full height), so the
+   panel's own .acl-detail-body never scrolled and spilled out of the modal.
+   This div scrolls instead; the body inside just grows. */
+.acl-tab-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
 .acl-readonly {
   border: 0;
   margin: 0;
   padding: 0;
   min-width: 0;
-  min-height: 0;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
 }
 
 .acl-readonly-note {
