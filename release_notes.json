@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.15.2",
+    "date": "2026-12-07",
+    "changes": [
+      "🐛 The account window scrolls again: on every tab except Overview and Spend, long content (such as the Traceability tab's module list) ran out of the bottom of the window instead of scrolling inside it.",
+      "💄 No scrollbar under the account window's tabs.",
+      "💄 The Ask Paul tab's *Active* checkbox no longer sits inside a grey pill."
+    ]
+  },
+  {
     "version": "1.15.1",
     "date": "2026-12-06",
     "changes": [

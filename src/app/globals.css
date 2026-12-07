@@ -1012,14 +1012,15 @@ a.btn-sm {
   border-color: var(--err-fg);
 }
 
-.acl-switch {
+/* Checkbox + label (Ask Paul's Active). Was .acl-switch, which collided with the pill toggle above and drew the checkbox inside a pill. */
+.acl-active-check {
   display: flex;
   align-items: center;
   gap: 8px;
   padding-top: 6px;
 }
 
-.acl-switch input[type='checkbox'] {
+.acl-active-check input[type='checkbox'] {
   width: 16px;
   height: 16px;
   cursor: pointer;
@@ -1028,16 +1029,16 @@ a.btn-sm {
 
 /* Activating is activating Ask Paul, which needs a database — see the hint
  * rendered beneath. Deactivating is never disabled. */
-.acl-switch:has(input:disabled) {
+.acl-active-check:has(input:disabled) {
   cursor: not-allowed;
   opacity: 0.55;
 }
 
-.acl-switch input[type='checkbox']:disabled {
+.acl-active-check input[type='checkbox']:disabled {
   cursor: not-allowed;
 }
 
-.acl-switch-label {
+.acl-active-check-label {
   font-size: 13px;
   color: var(--text-primary);
 }
@@ -1967,16 +1968,23 @@ a.btn-sm {
   /* Narrow windows must scroll the strip rather than wrap it — a wrapped tab
      row changes the body's offset and the panel jumps as you switch tabs. */
   overflow-x: auto;
+  /* Still scrolls on a narrow window, but without a visible bar — on Windows the
+     bar (with arrow buttons) sat under the tabs looking like part of the UI. */
+  scrollbar-width: none;
   /* The strip is chrome, not content: it keeps its height whatever the tab body
      below it does. */
   flex-shrink: 0;
+}
+
+.acl-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .acl-tab {
   background: none;
   border: 0;
   border-bottom: 2px solid transparent;
-  padding: 10px 14px;
+  padding: 10px 12px;
   font-size: 13px;
   font-weight: 500;
   color: var(--text-secondary);
@@ -2316,11 +2324,19 @@ a.btn-sm {
 
 /* A View-only operator's account window: every control inside is a disabled
  * fieldset, so it reads as information, not as a form that refuses to save. */
+/* The read-only fieldset sits between the modal (flex column) and the tab's own
+   .acl-detail-body (the scroll container). It must pass the height limit down:
+   a flex column that may shrink (min-height: 0), or the body never scrolls and
+   the panel spills out of the bottom of the modal. */
 .acl-readonly {
   border: 0;
   margin: 0;
   padding: 0;
   min-width: 0;
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .acl-readonly-note {

@@ -579,14 +579,14 @@ export default function AskPaulPanel({
             <h3 className="acl-section-title">Status</h3>
             <div className="acl-field-row">
               <label className="acl-label">Active</label>
-              <label className="acl-switch" title={activateBlocked ? ASK_PAUL_NEEDS_DB_HINT : undefined}>
+              <label className="acl-active-check" title={activateBlocked ? ASK_PAUL_NEEDS_DB_HINT : undefined}>
                 <input
                   type="checkbox"
                   checked={isActive}
                   disabled={activateBlocked}
                   onChange={(e) => setIsActive(e.target.checked)}
                 />
-                <span className="acl-switch-label">{isActive ? 'Active' : 'Inactive'}</span>
+                <span className="acl-active-check-label">{isActive ? 'Active' : 'Inactive'}</span>
               </label>
             </div>
             <p className="acl-hint">

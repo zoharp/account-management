@@ -179,6 +179,7 @@ export default function AccountManageModal({
         {/* A disabled fieldset disables every input and button inside it, so a View-only person
             gets the same screens as everyone else without a save button that would only 403.
             Spend has nothing to save and stays live (its filters). */}
+        {tab !== 'overview' && tab !== 'spend' && (
         <fieldset className="acl-readonly" disabled={!canChange}>
 
         {tab === 'orcanos' && row.id && (
@@ -222,6 +223,7 @@ export default function AccountManageModal({
           />
         )}
         </fieldset>
+        )}
       </div>
     </div>
   );
