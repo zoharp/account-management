@@ -87,6 +87,12 @@ button {
   display: flex;
   flex-direction: column;
   padding: 18px 14px;
+  /* Pinned to the viewport: the page scrolls, the nav and its footer (user,
+     Sign out, version) never leave the screen. */
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
 }
 
 /* The mark takes its arc colour from `currentColor`, so it sits inside a
@@ -438,6 +444,30 @@ a.btn-sm {
 
 .acl-table tr:last-child td {
   border-bottom: none;
+}
+
+/* A long list scrolls inside its card, so the column headers and the totals
+   row stay on screen. The height leaves room for the page header + toolbar;
+   `.app-card`'s overflow:hidden would defeat sticky, hence the own scroller. */
+.acl-table-scroll {
+  max-height: calc(100vh - 220px);
+  min-height: 240px;
+  overflow: auto;
+}
+
+.acl-table-scroll .acl-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  /* Collapsed borders stay behind when a sticky cell moves; draw them as shadows. */
+  box-shadow: inset 0 -2px 0 var(--border);
+}
+
+.acl-table-scroll .acl-table tfoot td {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  box-shadow: inset 0 2px 0 var(--border);
 }
 
 .acl-table .acl-total-row td {
@@ -1765,6 +1795,11 @@ a.btn-sm {
 
   .app-main {
     padding: 16px 14px 40px;
+  }
+
+  .acl-table-scroll {
+    max-height: none;
+    overflow: visible;
   }
 
   /* Page header stacks; the primary action becomes a full-width button so the

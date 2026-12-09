@@ -231,6 +231,7 @@ export default function AccountsClient({ access = 'admin' }: { access?: ConsoleA
         ) : filtered.length === 0 ? (
           <p className="acl-empty">{accounts.length === 0 ? 'No accounts yet.' : 'No matches.'}</p>
         ) : (
+          <div className="acl-table-scroll">
           <table className="acl-table">
             <thead>
               <tr>
@@ -386,6 +387,7 @@ export default function AccountsClient({ access = 'admin' }: { access?: ConsoleA
               </tr>
             </tfoot>
           </table>
+          </div>
         )}
       </div>
 

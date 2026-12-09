@@ -9,6 +9,7 @@ the `release-management` convention.
 
 | Version | Date | Summary |
 |---|---|---|
+| `1.15.4` | 2026-12-09 | **Sticky layout** — the sidebar stays put; the Accounts grid scrolls in its card with a sticky header and Total row. |
 | `1.15.3` | 2026-12-07 | **Account window scroll** — the scroll moved to a div around the read-only fieldset (Chrome does not pass a flex height limit through `<fieldset>`; 1.15.2's fix did nothing). |
 | `1.15.2` | 2026-12-07 | **Account window layout** — tab bodies scroll inside the window again (the 1.15.0 read-only fieldset broke the flex height chain); no scrollbar under the tabs; Ask Paul *Active* checkbox no longer drawn in a pill (`.acl-switch` name clash → `.acl-active-check`). |
 | `1.15.1` | 2026-12-06 | **Staff permissions** — Orcanos admin (`Is_admin` at sign-in) = full access; anyone else gets View / Change / Create / Ask Paul ticked on the Staff screen (`platform_settings` `console_access:<id>`, `console_admin:<id>`); below full only *Accounts*; routes use `requireAccess` (404 none / 403 too low). |

@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.15.4",
+    "date": "2026-12-09",
+    "changes": [
+      "💄 The left menu stays put while the page scrolls, so Sign out and the version are always on screen.",
+      "💄 The Accounts list scrolls inside its card: the column headers and the Total row stay visible."
+    ]
+  },
+  {
     "version": "1.15.3",
     "date": "2026-12-07",
     "changes": [

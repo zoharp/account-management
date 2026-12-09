@@ -9,6 +9,10 @@ Newest first.
 
 ---
 
+**1.15.4** (2026-12-09) — **Sticky sidebar and Accounts grid header/total.** User (screenshot of Accounts): "keep left side fixed. i need to see the low section always. keep grid header sticky". `.app-sidebar` is `position:sticky; top:0; height:100vh; overflow-y:auto` on desktop (the mobile drawer's `position:fixed` still wins below the breakpoint), so the footer (user, Sign out, version) never scrolls away. The Accounts table is wrapped in `.acl-table-scroll` (`max-height:calc(100vh - 220px)`, `overflow:auto`) — `.app-card`'s `overflow:hidden` would defeat a viewport-sticky header — with `thead th` sticky at the top and the `tfoot` Total row sticky at the bottom; their dividers are inset box-shadows because collapsed borders stay behind when a sticky cell moves. Off on mobile (`max-height:none`). The Modules popover is `position:fixed` and already closes on any scroll (capture listener), so the inner scroller does not clip or strand it. Verified: `tsc --noEmit` clean. Not clicked through in a browser.
+
+---
+
 **1.15.3** (2026-12-07) — **Account window scroll, properly.** User, screenshot on deployed 1.15.2 (Ask Paul tab still spilling out of the window): "not working". 1.15.2 made the read-only `<fieldset>` a flex column with `min-height:0`; **Chrome does not pass a flex height limit through a `<fieldset>`** — reproduced headless: the `.acl-detail-body` inside reported `clientHeight === scrollHeight` (1000/1000), i.e. it grew instead of scrolling. Fix: the fieldset is wrapped in a plain `<div class="acl-tab-scroll">` (`flex:1; min-height:0; overflow-y:auto`) that does the scrolling; `.acl-readonly` is back to a plain block. Verified headless in Chrome against the real `globals.css` and class names: modal 706 px in an 802 px viewport (88vh), scroll area 609 px client / 3020 px content, tab strip no overflow. `tsc --noEmit` and `next build` clean. Lesson: never rely on a `<fieldset>` as a flex link in a height chain — put the scroll on a div around it.
 
 ---
