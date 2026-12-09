@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import DeckLinks from './DeckLinks';
 
 /**
  * Who opens the customer presentations (traceability.orcanos.ai/orcanos-<deck>.html).
@@ -63,11 +64,14 @@ export default function PresentationsClient() {
         <div>
           <h1>Presentations</h1>
           <p className="app-page-sub">
-            Who opens the customer presentations, how far they read, and where they came from.
-            No cookies; visitors are counted by a hashed IP address.
+            Send each person a personal link that opens the presentations for the days you choose, and see
+            who opened them, how far they read and where they came from. No tracking cookies; visitors are
+            counted by a hashed IP address.
           </p>
         </div>
       </div>
+
+      {!deck && <DeckLinks />}
 
       <div className="acl-toolbar" style={{ gap: 12, flexWrap: 'wrap' }}>
         {deck && <button className="acl-btn-cancel" onClick={() => setDeck('')}>← All presentations</button>}

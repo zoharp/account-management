@@ -1095,6 +1095,30 @@ export async function getDeckStats(
 }
 
 /**
+ * Personal links to the customer presentations — traceability-matrix `/api/admin/deck-links`
+ * (deck_links.py, 2026-12-09). A link opens every deck for one person until it expires
+ * (days 0 = never). Links live on the US instance only (user decision); EU decks redirect there.
+ */
+export async function listDeckLinks(region: DataRegion): Promise<Record<string, unknown>> {
+  return call(region, '/api/admin/deck-links');
+}
+
+export async function createDeckLink(
+  region: DataRegion,
+  body: { name: string; days: number; internal: boolean; created_by: string },
+): Promise<Record<string, unknown>> {
+  return call(region, '/api/admin/deck-links', { method: 'POST', body: JSON.stringify(body) });
+}
+
+export async function setDeckLinkExpiry(region: DataRegion, id: number, days: number): Promise<Record<string, unknown>> {
+  return call(region, `/api/admin/deck-links/${id}/expiry`, { method: 'POST', body: JSON.stringify({ days }) });
+}
+
+export async function cancelDeckLink(region: DataRegion, id: number): Promise<Record<string, unknown>> {
+  return call(region, `/api/admin/deck-links/${id}/cancel`, { method: 'POST', body: '{}' });
+}
+
+/**
  * Anonymous app usage statistics on one regional instance — traceability-matrix
  * `GET /api/admin/usage/stats` (usage_analytics.py, 2026-11-07). Daily totals per account only;
  * no user id is stored on that side. Without `account`: one line per account + totals per day.

@@ -1,0 +1,86 @@
+/**
+ * Personal links to the customer presentations (traceability-matrix deck_links.py, 2026-12-09).
+ *
+ * GET  /api/presentations/links                       — every link + what each person read
+ * POST /api/presentations/links {name, days, internal} — new link (days 0 = never)
+ * POST /api/presentations/links {id, action: 'expiry', days} — new expiry = today + days
+ * POST /api/presentations/links {id, action: 'cancel'}       — stops the link at once
+ *
+ * Platform staff only. Always the US instance: decks are served and checked at
+ * traceability.orcanos.ai (user decision — presentations are not per region).
+ */
+
+import { logSecurityEvent } from '@/lib/audit';
+import { requirePlatformStaff } from '@/lib/session';
+import {
+  cancelDeckLink, createDeckLink, listDeckLinks, setDeckLinkExpiry, traceRegions, TraceApiError,
+} from '@/lib/trace';
+import type { DataRegion } from '@/lib/types';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+const REGION: DataRegion = 'us';
+
+async function usRegion(): Promise<Response | null> {
+  const regions = await traceRegions();
+  if (!regions.includes(REGION)) {
+    return Response.json(
+      { detail: 'Traceability US is not connected in the active environment (see the Environment screen).' },
+      { status: 503 });
+  }
+  return null;
+}
+
+function fail(e: unknown) {
+  const status = e instanceof TraceApiError ? e.status : 502;
+  return Response.json(
+    { detail: status === 404 ? 'Traceability runs a version without presentation links yet — deploy traceability-matrix first.'
+      : e instanceof Error ? e.message : String(e) },
+    { status: status === 404 ? 501 : status });
+}
+
+function days(v: unknown): number {
+  const n = Math.floor(Number(v));
+  return Number.isFinite(n) && n > 0 ? Math.min(n, 3650) : 0;
+}
+
+export async function GET() {
+  const { error } = await requirePlatformStaff();
+  if (error) return error;
+  const bad = await usRegion();
+  if (bad) return bad;
+  try {
+    return Response.json(await listDeckLinks(REGION));
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function POST(req: Request) {
+  const { user, error } = await requirePlatformStaff();
+  if (error) return error;
+  const bad = await usRegion();
+  if (bad) return bad;
+  const b = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  try {
+    if (b.action === 'cancel') {
+      const r = await cancelDeckLink(REGION, Number(b.id));
+      await logSecurityEvent('presentation_link_cancelled', { user, detail: { id: b.id, name: r.name } });
+      return Response.json(r);
+    }
+    if (b.action === 'expiry') {
+      const r = await setDeckLinkExpiry(REGION, Number(b.id), days(b.days));
+      await logSecurityEvent('presentation_link_changed', { user, detail: { id: b.id, name: r.name, days: days(b.days) || 'never' } });
+      return Response.json(r);
+    }
+    const name = String(b.name ?? '').trim().slice(0, 120);
+    if (!name) return Response.json({ detail: 'Type who the link is for.' }, { status: 422 });
+    const r = await createDeckLink(REGION, { name, days: days(b.days), internal: !!b.internal, created_by: user!.email });
+    await logSecurityEvent('presentation_link_created', {
+      user, detail: { id: r.id, name, days: days(b.days) || 'never', internal: !!b.internal } });
+    return Response.json(r);
+  } catch (e) {
+    return fail(e);
+  }
+}

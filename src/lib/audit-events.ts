@@ -62,6 +62,10 @@ export const AUDIT_EVENT_GROUPS: readonly AuditEventGroup[] = [
       'llm_key_revealed',
       'llm_key_deleted',
       'auth_methods_updated',
+      // Personal links to the customer presentations (traceability-matrix deck_links.py).
+      'presentation_link_created',
+      'presentation_link_changed',
+      'presentation_link_cancelled',
     ],
   },
   {
