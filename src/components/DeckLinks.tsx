@@ -14,7 +14,8 @@ interface Link {
   status: 'active' | 'expired' | 'cancelled'; last_used_at: string | null;
   views: number; decks: number; slides_seen: number; minutes: number; last_view: string | null; deck_list: string[];
 }
-interface Data { links: Link[]; in_grace: boolean; grace_until: string | null; off: boolean; home_url: string }
+interface AccessRequest { id: number; email: string; name: string; page: string; created_at: string; mailed: boolean }
+interface Data { links: Link[]; requests?: AccessRequest[]; in_grace: boolean; grace_until: string | null; off: boolean; home_url: string }
 
 const DAY_CHOICES = [4, 7, 14, 30];
 
@@ -51,6 +52,8 @@ export default function DeckLinks() {
   const [showAll, setShowAll] = useState(false);
   const [confirm, setConfirm] = useState<number | null>(null);
   const [extend, setExtend] = useState<number | null>(null);
+  const [forRequest, setForRequest] = useState<AccessRequest | null>(null);
+  const [madeFor, setMadeFor] = useState('');
 
   const load = useCallback(async () => {
     try {
@@ -87,8 +90,8 @@ export default function DeckLinks() {
 
   async function create() {
     if (!name.trim() || (days === -1 && !chosenDays)) return;
-    const l = await post({ name: name.trim(), days: chosenDays, internal });
-    if (l) { setMade(l); setName(''); }
+    const l = await post({ name: name.trim(), days: chosenDays, internal, request_id: forRequest?.id });
+    if (l) { setMade(l); setMadeFor(forRequest?.email ?? ''); setName(''); setForRequest(null); }
   }
 
   async function copy(l: Link) {
@@ -113,6 +116,34 @@ export default function DeckLinks() {
       <p className="acl-muted" style={{ fontSize: 13, margin: '6px 0 14px' }}>
         One link per person. It opens every presentation until it expires.
       </p>
+
+      {(data?.requests?.length ?? 0) > 0 && (
+        <div style={{ margin: '0 0 14px', padding: '10px 12px', borderRadius: 10, background: '#fff8ec', border: '1px solid #f3dfb8' }}>
+          <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 6 }}>
+            Access requests ({data!.requests!.length}) <span className="acl-muted" style={{ fontWeight: 400 }}>
+              — people who asked for a link on the locked page. Make a link, then e-mail it to them.</span>
+          </div>
+          {data!.requests!.map((r) => (
+            <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', padding: '4px 0', fontSize: 13 }}>
+              <a href={`mailto:${r.email}`} style={{ fontWeight: 600 }}>{r.email}</a>
+              {r.name && <span>{r.name}</span>}
+              <span className="acl-muted">{when(r.created_at)}{r.page ? ` · ${r.page}` : ''}{r.mailed ? '' : ' · not e-mailed (mail not set up)'}</span>
+              <span style={{ marginLeft: 'auto', whiteSpace: 'nowrap' }}>
+                <button className="acl-btn-cancel" onClick={() => { setForRequest(r); setName(r.name ? `${r.name} (${r.email})` : r.email); setInternal(false); }}>
+                  Make link</button>{' '}
+                <button className="acl-btn-cancel" disabled={busy} onClick={() => post({ id: r.id, action: 'dismiss' })}>Dismiss</button>
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {forRequest && (
+        <p className="acl-muted" style={{ fontSize: 13, margin: '0 0 8px' }}>
+          Making a link for the request from <b>{forRequest.email}</b>.{' '}
+          <button className="acl-btn-cancel" onClick={() => { setForRequest(null); setName(''); }}>Not for a request</button>
+        </p>
+      )}
 
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
         <input className="acl-input" style={{ flex: '1 1 260px', minWidth: 220 }} placeholder="Who is it for? e.g. Acme – John Smith"
@@ -144,6 +175,12 @@ export default function DeckLinks() {
           <span style={{ fontSize: 13 }}>Link for <b>{made.name}</b> ({left(made.expires_at).toLowerCase()}):</span>
           <code style={{ fontSize: 13, userSelect: 'all' }}>{made.url}</code>
           <button className="acl-btn-cancel" onClick={() => copy(made)}>{copied === made.id ? 'Copied ✓' : 'Copy'}</button>
+          {madeFor && (
+            <a className="acl-btn-cancel" style={{ textDecoration: 'none' }}
+              href={`mailto:${madeFor}?subject=${encodeURIComponent('Your Orcanos presentations link')}&body=${encodeURIComponent(
+                `Hello,\n\nHere is your personal link to the Orcanos presentations (${left(made.expires_at).toLowerCase()}):\n${made.url}\n\nBest regards,\nOrcanos`)}`}>
+              E-mail it to {madeFor}</a>
+          )}
           <button className="acl-btn-cancel" aria-label="Close" onClick={() => setMade(null)} style={{ marginLeft: 'auto' }}>×</button>
         </div>
       )}

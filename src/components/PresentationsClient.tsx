@@ -14,7 +14,7 @@ interface Summary { decks?: Row[]; since?: string; geo_attribution?: string }
 interface Detail {
   deck: string; views: number; visitors: number; avg_minutes: number; avg_slides_seen: number; finished: number;
   slides: Row[]; by_country: Row[]; by_campaign: Row[]; by_referrer: Row[]; by_device: Row[]; by_language: Row[];
-  by_day: Row[];
+  by_day: Row[]; by_viewer?: Row[];
 }
 
 const RANGES = [7, 30, 90, 365];
@@ -94,12 +94,13 @@ export default function PresentationsClient() {
             <p className="acl-empty">No views in this period yet.</p>
           ) : (
             <table className="acl-table">
-              <thead><tr><th>Presentation</th><th>Views</th><th>Visitors</th><th>Avg. time</th><th>Last view (UTC)</th></tr></thead>
+              <thead><tr><th>Presentation</th><th>Views</th><th>Visitors</th><th>Avg. time</th><th>Who opened it</th><th>Last view (UTC)</th></tr></thead>
               <tbody>
                 {(summary.decks ?? []).map((d) => (
                   <tr key={String(d.deck)} style={{ cursor: 'pointer' }} onClick={() => setDeck(String(d.deck))}>
                     <td><a href="#" onClick={(e) => { e.preventDefault(); setDeck(String(d.deck)); }}>{String(d.deck)}</a></td>
                     <td>{d.views}</td><td>{d.visitors}</td><td>{d.avg_minutes} min</td>
+                    <td>{d.people || <span className="acl-muted">—</span>}</td>
                     <td className="acl-muted">{String(d.last_view ?? '').replace('T', ' ').slice(0, 16)}</td>
                   </tr>
                 ))}
@@ -124,6 +125,25 @@ export default function PresentationsClient() {
                 <div style={{ fontSize: 24, fontWeight: 600 }}>{v}</div>
               </div>
             ))}
+          </div>
+
+          <div className="app-card" style={{ padding: 16, marginBottom: 16 }}>
+            <h2 className="acl-section-title">Who opened it</h2>
+            {(detail.by_viewer ?? []).length === 0 ? <p className="acl-empty">—</p> : (
+              <table className="acl-table">
+                <thead><tr><th>Name (personal link)</th><th>Views</th><th>Furthest slide</th><th>Time</th><th>Last view (UTC)</th></tr></thead>
+                <tbody>
+                  {(detail.by_viewer ?? []).map((v) => (
+                    <tr key={String(v.name)}>
+                      <td>{String(v.name)}</td><td>{v.views}</td>
+                      <td>{v.furthest ?? 0}{v.slides ? ` of ${v.slides}` : ''}</td>
+                      <td>{v.minutes} min</td>
+                      <td className="acl-muted">{String(v.last_view ?? '').replace('T', ' ').slice(0, 16)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </div>
 
           <div className="app-card" style={{ padding: 16, marginBottom: 16 }}>

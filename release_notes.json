@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.16.0",
+    "date": "2026-12-09",
+    "changes": [
+      "✨ Presentations → Personal links: make a link for one person that opens every customer presentation for the days you choose (or never expires, for your own use). Copy it, extend it or cancel it, and see what each person read. The presentations are no longer public; old plain links stop working 7 days after the traceability deploy.",
+      "✨ Presentations statistics show who opened each presentation: the names on every row, and on a presentation's page each person's views, furthest slide, time spent and last view."
+    ]
+  },
+  {
     "version": "1.15.4",
     "date": "2026-12-09",
     "changes": [

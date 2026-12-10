@@ -9,6 +9,21 @@ Newest first.
 
 ---
 
+**1.16.0** (2026-12-09) — **Presentations: personal links.** User: the customer decks were open on the internet — "send links that
+are valid for a period of time … one link always open for me". Decided in chat: one link per person that opens every deck,
+days chosen per link, Never for the owner, made here, US only. New *Personal links* card at the top of `/presentations`
+(`src/components/DeckLinks.tsx`): Create (name, days, Internal), copy box, list with status pill, expiry + time left, last
+opened, what was read (visits · decks · slides · minutes, deck names on hover), Copy link / Extend / Cancel (inline confirm),
+*Show expired and cancelled*. Route `src/app/api/presentations/links/route.ts` (GET + POST create / expiry / cancel, always
+region `us`), helpers in `src/lib/trace.ts`, audit types in `src/lib/audit-events.ts`. Server side = traceability-matrix
+6.1.0 `deck_links.py` (`/api/admin/deck-links*`). `tsc` clean; not opened in a browser; needs the traceability deploy first.
+**Who opened it** (2026-12-10, folded in; user: "record in the statistics the names that opened the link"): the
+Presentations list has a *Who opened it* column (`people`) and a deck's page a *Who opened it* table (`by_viewer`: name,
+views, furthest slide, minutes, last view; no link = *(no personal link)*; internal links + bots left out). Server side =
+traceability-matrix 6.1.2 `deck_analytics.py`. `tsc` clean; not opened in a browser.
+
+---
+
 **1.15.4** (2026-12-09) — **Sticky sidebar and Accounts grid header/total.** User (screenshot of Accounts): "keep left side fixed. i need to see the low section always. keep grid header sticky". `.app-sidebar` is `position:sticky; top:0; height:100vh; overflow-y:auto` on desktop (the mobile drawer's `position:fixed` still wins below the breakpoint), so the footer (user, Sign out, version) never scrolls away. The Accounts table is wrapped in `.acl-table-scroll` (`max-height:calc(100vh - 220px)`, `overflow:auto`) — `.app-card`'s `overflow:hidden` would defeat a viewport-sticky header — with `thead th` sticky at the top and the `tfoot` Total row sticky at the bottom; their dividers are inset box-shadows because collapsed borders stay behind when a sticky cell moves. Off on mobile (`max-height:none`). The Modules popover is `position:fixed` and already closes on any scroll (capture listener), so the inner scroller does not clip or strand it. Verified: `tsc --noEmit` clean. Not clicked through in a browser.
 
 ---

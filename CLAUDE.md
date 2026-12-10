@@ -4,7 +4,7 @@ Read this before changing anything here. **This file is the source of truth** fo
 how to work in this repo; the other docs go deeper on one topic each.
 
 ### Current versions (update after every bump)
-- **App:** `1.15.4`
+- **App:** `1.16.0`
 
 Release history is **not** kept in this file — it is
 [`docs/changelog/CHANGELOG-v1.md`](docs/changelog/CHANGELOG-v1.md) (long form; v0.x in `CHANGELOG-v0.md`) and
@@ -733,6 +733,19 @@ referrer, device, language, views per day and UTM campaign / link. Data = trace 
 (`requirePlatformStaff`, region from `traceRegions()`). A trace 404 (older build) → **501**, shown as "deploy
 traceability-matrix first". Each region counts its own visitors — no merged view. Read-only, so nothing is
 audited. The DB-IP attribution line on the page is a licence condition (CC BY 4.0) — keep it.
+
+## Presentation links (1.16.0)
+
+The decks are **not public** since traceability-matrix 6.1.0 (`deck_links.py`, 2026-12-09, user: "they are open on the
+internet"). `/presentations` → **Personal links** (`components/DeckLinks.tsx`, top of the page): name + days (4 / 7 / 14 /
+30 / other / Never) + *Internal* (not counted in stats) → `https://traceability.orcanos.ai/d/<code>`; one link opens every
+deck + the viewer; Extend (= today + days) / Cancel (final). `api/presentations/links` (`requirePlatformStaff`) always calls
+the **US** instance (user: presentations are not per region; EU redirects deck requests to US) via `listDeckLinks` /
+`createDeckLink` / `setDeckLinkExpiry` / `cancelDeckLink` in `lib/trace.ts`; every write is audited
+(`presentation_link_created|changed|cancelled`, group *Secrets & keys*). Trace 404 → 501 "deploy traceability-matrix first".
+**Who opened it** (2026-12-10, folded into 1.16.0): the deck stats (`components/PresentationsClient.tsx`) show the link
+names — `people` on each deck row, a `by_viewer` table on a deck's page (views, furthest slide, time, last view). Read
+from trace `GET /api/admin/decks/stats`; an older trace build simply sends no names (column shows —).
 
 ## Jira (Integrations) licence (1.6.0) — and taking over the trace `/admin` page
 

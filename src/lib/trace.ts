@@ -1105,9 +1105,14 @@ export async function listDeckLinks(region: DataRegion): Promise<Record<string, 
 
 export async function createDeckLink(
   region: DataRegion,
-  body: { name: string; days: number; internal: boolean; created_by: string },
+  body: { name: string; days: number; internal: boolean; created_by: string; request_id?: number },
 ): Promise<Record<string, unknown>> {
   return call(region, '/api/admin/deck-links', { method: 'POST', body: JSON.stringify(body) });
+}
+
+/** Close a "Request access" request without making a link (deck_links.py, 2026-12-10). */
+export async function dismissDeckRequest(region: DataRegion, id: number): Promise<Record<string, unknown>> {
+  return call(region, `/api/admin/deck-links/requests/${id}/dismiss`, { method: 'POST', body: '{}' });
 }
 
 export async function setDeckLinkExpiry(region: DataRegion, id: number, days: number): Promise<Record<string, unknown>> {
@@ -1150,4 +1155,66 @@ export async function getSiteStats(
   if (path) q.set('path', path);
   if (area) q.set('area', area);
   return call(region, `/api/admin/site/stats?${q.toString()}`);
+}
+
+// ── System notices (planned downtime) — traceability `notices.py`, 6.1.2 ─────
+// One notice lives in ONE region's database; the Notices screen posts to each region picked.
+
+export interface TraceNotice {
+  id: string;
+  region?: DataRegion;
+  kind: 'info' | 'maintenance' | 'outage';
+  title: string;
+  message: string;
+  down_from: string;
+  down_until: string;
+  show_from: string;
+  show_until: string;
+  shown_from?: string;
+  shown_until?: string;
+  accounts: string[];
+  closable: boolean;
+  cancelled: boolean;
+  live?: boolean;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+  email_status: string;
+  email_sent: number;
+  email_failed: number;
+  email_error: string;
+  emailed_at: string;
+  emailed_by: string;
+}
+
+export type TraceNoticeInput = Pick<TraceNotice,
+  'kind' | 'title' | 'message' | 'down_from' | 'down_until' | 'show_from' | 'show_until' | 'accounts' | 'closable'
+> & { by?: string };
+
+export interface NoticeMailState { configured: boolean; problems: string[] }
+
+export async function listTraceNotices(region: DataRegion): Promise<{ notices: TraceNotice[]; mail: NoticeMailState }> {
+  return call(region, '/api/admin/notices');
+}
+
+export async function createTraceNotice(region: DataRegion, body: TraceNoticeInput): Promise<TraceNotice> {
+  return call(region, '/api/admin/notices', { method: 'POST', body: JSON.stringify(body) });
+}
+
+export async function updateTraceNotice(region: DataRegion, id: string, body: TraceNoticeInput): Promise<TraceNotice> {
+  return call(region, `/api/admin/notices/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(body) });
+}
+
+export async function cancelTraceNotice(region: DataRegion, id: string): Promise<TraceNotice> {
+  return call(region, `/api/admin/notices/${encodeURIComponent(id)}/cancel`, { method: 'POST' });
+}
+
+export async function deleteTraceNotice(region: DataRegion, id: string): Promise<void> {
+  await call(region, `/api/admin/notices/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}
+
+export async function emailTraceNotice(
+  region: DataRegion, id: string, body: { dry_run: boolean; resend?: boolean; by?: string },
+): Promise<{ recipients: number; by_account: Record<string, number>; mail: NoticeMailState; already_sent: boolean; started?: boolean }> {
+  return call(region, `/api/admin/notices/${encodeURIComponent(id)}/email`, { method: 'POST', body: JSON.stringify(body) });
 }

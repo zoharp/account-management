@@ -5,6 +5,8 @@
  * POST /api/presentations/links {name, days, internal} — new link (days 0 = never)
  * POST /api/presentations/links {id, action: 'expiry', days} — new expiry = today + days
  * POST /api/presentations/links {id, action: 'cancel'}       — stops the link at once
+ * POST /api/presentations/links {id, action: 'dismiss'}      — closes a "Request access" request
+ * POST {name, days, internal, request_id}                      — a link made for a request answers it
  *
  * Platform staff only. Always the US instance: decks are served and checked at
  * traceability.orcanos.ai (user decision — presentations are not per region).
@@ -13,7 +15,7 @@
 import { logSecurityEvent } from '@/lib/audit';
 import { requirePlatformStaff } from '@/lib/session';
 import {
-  cancelDeckLink, createDeckLink, listDeckLinks, setDeckLinkExpiry, traceRegions, TraceApiError,
+  cancelDeckLink, createDeckLink, dismissDeckRequest, listDeckLinks, setDeckLinkExpiry, traceRegions, TraceApiError,
 } from '@/lib/trace';
 import type { DataRegion } from '@/lib/types';
 
@@ -69,6 +71,11 @@ export async function POST(req: Request) {
       await logSecurityEvent('presentation_link_cancelled', { user, detail: { id: b.id, name: r.name } });
       return Response.json(r);
     }
+    if (b.action === 'dismiss') {
+      const r = await dismissDeckRequest(REGION, Number(b.id));
+      await logSecurityEvent('presentation_request_dismissed', { user, detail: { id: b.id } });
+      return Response.json(r);
+    }
     if (b.action === 'expiry') {
       const r = await setDeckLinkExpiry(REGION, Number(b.id), days(b.days));
       await logSecurityEvent('presentation_link_changed', { user, detail: { id: b.id, name: r.name, days: days(b.days) || 'never' } });
@@ -76,7 +83,9 @@ export async function POST(req: Request) {
     }
     const name = String(b.name ?? '').trim().slice(0, 120);
     if (!name) return Response.json({ detail: 'Type who the link is for.' }, { status: 422 });
-    const r = await createDeckLink(REGION, { name, days: days(b.days), internal: !!b.internal, created_by: user!.email });
+    const requestId = Number(b.request_id) > 0 ? Number(b.request_id) : undefined;
+    const r = await createDeckLink(REGION, {
+      name, days: days(b.days), internal: !!b.internal, created_by: user!.email, request_id: requestId });
     await logSecurityEvent('presentation_link_created', {
       user, detail: { id: r.id, name, days: days(b.days) || 'never', internal: !!b.internal } });
     return Response.json(r);
