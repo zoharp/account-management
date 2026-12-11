@@ -19,9 +19,9 @@ fresh wall of text every run.
 
 ## Files in this skill
 - `controls/iso27001-2022-annex-a.yaml` — the 93 Annex A controls, each mapped to check_ids.
-- `controls/soc2-tsc.yaml` — add when the user is ready for SOC2 (see § Adding SOC2).
+- `controls/soc2-tsc.yaml` — SOC 2 Trust Services Criteria (Common Criteria CC1–CC9 + C1) mapped to the same check_ids (added 2026-12-10; ledger import into the ISO 27001 screen is ISO-only for now).
 - `checks/registry.yaml` — the actual work items: connector, automation type, what "pass" means.
-- `connectors/{code,supabase,fly,vercel,pentest,org}.md` — exactly how each connector performs its checks.
+- `connectors/{code,supabase,fly,vercel,pentest,org}.md` — exactly how each connector performs its checks. `pentest.md` § active_scan: the live scan is run by `C:\AI Projects\orcanos-pentest`, whose `*.compliance.json` is already in this skill's result schema.
 
 ## Where this skill lives, and where its output goes
 

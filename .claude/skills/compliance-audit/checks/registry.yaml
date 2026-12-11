@@ -170,6 +170,11 @@ pentest.input_validation:
   type: automated
   summary: File upload size/type limits, archive-bomb guards, request size limits.
 
+pentest.active_scan:
+  connector: pentest
+  type: automated
+  summary: Live, authorized scan of a named staging/test URL with orcanos-pentest (C:/AI Projects/orcanos-pentest) — injection, access control as anonymous + a second identity, tenant switch, CSRF, Supabase RLS with the anon key, LLM red-team, TLS. Its <out>.compliance.json `check_results` also update the pentest.* / code.* checks it covers. Never run against a URL the user has not named for this run.
+
 org.policy_coverage:
   connector: org
   type: attestation

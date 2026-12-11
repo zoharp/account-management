@@ -1,0 +1,141 @@
+# AICPA SOC 2 Trust Services Criteria (2017 TSC, revised points of focus 2022) —
+# Common Criteria CC1–CC9 + Confidentiality C1. Titles are short paraphrases of the
+# criteria; verify against the AICPA text before quoting as formal audit evidence.
+#
+# Same check_ids as ../checks/registry.yaml — one scan run updates the ISO 27001 and
+# SOC 2 views from the same evidence (see SKILL.md § Adding SOC2). Availability (A1),
+# Processing Integrity (PI1) and Privacy (P) are not in scope until the user adds them.
+#
+# Many CC1–CC5 criteria are entity-level (governance, risk, HR): for a per-tool audit
+# they are org.* attestations, exactly like ISO Annex A theme 5/6.
+#
+# Added 2026-12-10. The ISO 27001 screen in account-management imports ISO ledgers
+# only; a SOC 2 ledger is produced by the skill but has no import screen yet.
+
+framework: soc2-tsc
+criteria:
+  # --- CC1 Control environment ------------------------------------------------
+  - id: CC1.1
+    title: Commitment to integrity and ethical values
+    check_ids: [org.policy_coverage]
+  - id: CC1.2
+    title: Board oversight of internal control
+    check_ids: [org.roles_responsibilities]
+  - id: CC1.3
+    title: Structures, reporting lines, authorities and responsibilities
+    check_ids: [org.roles_responsibilities]
+  - id: CC1.4
+    title: Commitment to attract, develop and retain competent individuals
+    check_ids: [org.employee_screening_training]
+  - id: CC1.5
+    title: Individuals held accountable for internal control responsibilities
+    check_ids: [org.roles_responsibilities]
+  # --- CC2 Communication and information ----------------------------------------
+  - id: CC2.1
+    title: Relevant, quality information to support internal control
+    check_ids: [org.asset_inventory, code.audit_logging_review]
+  - id: CC2.2
+    title: Internal communication of objectives and responsibilities
+    check_ids: [org.policy_coverage]
+  - id: CC2.3
+    title: Communication with external parties
+    check_ids: [org.subprocessor_dpa, org.incident_response_plan]
+  # --- CC3 Risk assessment ---------------------------------------------------------
+  - id: CC3.1
+    title: Objectives specified to enable risk identification
+    check_ids: [org.legal_regulatory_requirements]
+  - id: CC3.2
+    title: Risks identified and analysed
+    check_ids: [org.asset_inventory]
+  - id: CC3.3
+    title: Potential for fraud considered
+    check_ids: [org.policy_coverage]
+  - id: CC3.4
+    title: Changes that could impact internal control identified and assessed
+    check_ids: [code.change_management_review]
+  # --- CC4 Monitoring activities ------------------------------------------------------
+  - id: CC4.1
+    title: Ongoing and/or separate evaluations (incl. penetration testing)
+    check_ids: [pentest.active_scan, code.dependency_vuln_scan, pentest.injection_review,
+                pentest.idor_review, pentest.auth_flow_abuse]
+  - id: CC4.2
+    title: Deficiencies evaluated and communicated for corrective action
+    check_ids: [org.incident_response_plan]
+  # --- CC5 Control activities ------------------------------------------------------
+  - id: CC5.1
+    title: Control activities selected and developed to mitigate risks
+    check_ids: [org.policy_coverage]
+  - id: CC5.2
+    title: General controls over technology selected and developed
+    check_ids: [code.secure_sdlc_review, code.change_management_review]
+  - id: CC5.3
+    title: Control activities deployed through policies and procedures
+    check_ids: [org.policy_coverage]
+  # --- CC6 Logical and physical access ----------------------------------------------
+  - id: CC6.1
+    title: Logical access security over protected information assets
+    check_ids: [code.authentication_review, code.static_authz_review, supabase.rls_policies,
+                supabase.api_key_management, code.secret_scanning, code.crypto_review,
+                pentest.idor_review, pentest.active_scan]
+  - id: CC6.2
+    title: Users registered and authorized before access is issued
+    check_ids: [supabase.auth_config, org.access_review_cadence]
+  - id: CC6.3
+    title: Role-based access, least privilege, removal of access
+    check_ids: [supabase.role_privilege_review, org.access_review_cadence, pentest.idor_review,
+                pentest.active_scan]
+  - id: CC6.4
+    title: Physical access to facilities and assets restricted
+    applicability: inherited from hosting subprocessors (Fly, Vercel, Supabase, GCP)
+    check_ids: [org.physical_security]
+  - id: CC6.5
+    title: Assets disposed of / data deleted when no longer needed
+    check_ids: [code.data_deletion_review]
+  - id: CC6.6
+    title: Protection against threats from outside the system boundary
+    check_ids: [pentest.security_headers, pentest.injection_review, pentest.ssrf_review,
+                pentest.auth_flow_abuse, fly.network_firewall, supabase.network_restrictions,
+                pentest.active_scan]
+  - id: CC6.7
+    title: Transmission and movement of information restricted and protected
+    check_ids: [vercel.domain_tls, pentest.security_headers, code.crypto_review]
+  - id: CC6.8
+    title: Unauthorized or malicious software prevented or detected
+    check_ids: [code.dependency_vuln_scan, pentest.input_validation, fly.machine_image_currency]
+  # --- CC7 System operations --------------------------------------------------------
+  - id: CC7.1
+    title: Detection of vulnerabilities and configuration changes
+    check_ids: [code.dependency_vuln_scan, pentest.active_scan, fly.machine_image_currency,
+                code.change_management_review]
+  - id: CC7.2
+    title: Monitoring of system components for anomalies and attacks
+    check_ids: [code.audit_logging_review, supabase.audit_logging]
+  - id: CC7.3
+    title: Security events evaluated to determine whether they are incidents
+    check_ids: [org.incident_response_plan]
+  - id: CC7.4
+    title: Incident response executed
+    check_ids: [org.incident_response_plan]
+  - id: CC7.5
+    title: Recovery from identified incidents
+    check_ids: [org.business_continuity, supabase.backup_pitr]
+  # --- CC8 Change management -----------------------------------------------------------
+  - id: CC8.1
+    title: Changes authorized, designed, developed, tested, approved and implemented
+    check_ids: [code.change_management_review, code.secure_sdlc_review, code.env_separation_review,
+                vercel.deployment_protection, pentest.active_scan]
+  # --- CC9 Risk mitigation --------------------------------------------------------------
+  - id: CC9.1
+    title: Risk mitigation for business disruption
+    check_ids: [org.business_continuity, supabase.backup_pitr]
+  - id: CC9.2
+    title: Vendor and business-partner risk managed
+    check_ids: [org.subprocessor_dpa]
+  # --- C1 Confidentiality -------------------------------------------------------------------
+  - id: C1.1
+    title: Confidential information identified and protected
+    check_ids: [code.data_masking_review, supabase.rls_policies, pentest.idor_review,
+                code.secret_scanning, pentest.active_scan]
+  - id: C1.2
+    title: Confidential information disposed of
+    check_ids: [code.data_deletion_review]

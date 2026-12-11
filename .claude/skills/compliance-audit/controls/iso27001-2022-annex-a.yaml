@@ -250,7 +250,7 @@ controls:
     check_ids: [code.dependency_vuln_scan]
   - id: A.8.8
     title: Management of technical vulnerabilities
-    check_ids: [code.dependency_vuln_scan]
+    check_ids: [code.dependency_vuln_scan, pentest.active_scan]
   - id: A.8.9
     title: Configuration management
     check_ids: [fly.machine_image_currency, code.change_management_review]
@@ -316,7 +316,7 @@ controls:
     check_ids: [pentest.injection_review, code.secure_sdlc_review]
   - id: A.8.29
     title: Security testing in development and acceptance
-    check_ids: [code.dependency_vuln_scan, pentest.auth_flow_abuse, pentest.idor_review, pentest.ssrf_review, pentest.injection_review]
+    check_ids: [code.dependency_vuln_scan, pentest.auth_flow_abuse, pentest.idor_review, pentest.ssrf_review, pentest.injection_review, pentest.active_scan]
   - id: A.8.30
     title: Outsourced development
     applicability: not applicable unless a subprocessor writes code for this system
