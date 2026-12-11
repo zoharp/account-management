@@ -112,9 +112,11 @@ export const MODULES: readonly ModuleDef[] = [
  */
 export const MODULE_GROUPS: readonly { title: string; keys: readonly ModuleKey[] }[] = [
   { title: 'Platform', keys: ['ask_paul', 'multi_language', 'home'] },
+  // ALM = the trace app's "Design Control / ALM" nav section (AppNav.jsx secDesign).
+  { title: 'ALM', keys: ['trace', 'risk', 'defects'] },
   {
     title: 'QMS',
-    keys: ['trace', 'training', 'review', 'supplier_portal', 'assets', 'risk', 'defects', 'bom', 'sbom'],
+    keys: ['training', 'review', 'supplier_portal', 'assets', 'bom', 'sbom'],
   },
   { title: 'Integrations', keys: ['integrations', 'github', 'ado'] },
   { title: 'Regulatory (Ask Paul)', keys: ['fda_510k', 'mdsap', 'standards'] },

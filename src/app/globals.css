@@ -772,6 +772,10 @@ a.btn-sm {
   min-width: 0;
 }
 
+.acl-mods-pop-text--click {
+  cursor: pointer;
+}
+
 .acl-mods-pop-label {
   font-size: 13px;
   font-weight: 500;

@@ -746,13 +746,10 @@ function ModuleSwitch({
         : 'Not licensed';
 
   return (
+    // The switch comes BEFORE its label (1.17.1). With it at the right end of the cell it sat
+    // flush against the NEXT module's name — Risk's switch read as Defects', and clicking it
+    // toggled Risk. Clicking the name toggles too, so the target is never ambiguous.
     <div className="acl-mods-pop-row">
-      <div className="acl-mods-pop-text">
-        <div className="acl-mods-pop-label">{label}</div>
-        <div className={`acl-mods-pop-status${reason ? ' acl-mods-pop-status--blocked' : ''}`}>
-          {reason || `${status}${note}`}
-        </div>
-      </div>
       <button
         role="switch"
         aria-checked={state === true}
@@ -764,6 +761,15 @@ function ModuleSwitch({
       >
         <span className="acl-switch-knob">{state === null ? '–' : ''}</span>
       </button>
+      <div
+        className={`acl-mods-pop-text${reason || busy ? '' : ' acl-mods-pop-text--click'}`}
+        onClick={reason || busy ? undefined : () => onToggle(!state)}
+      >
+        <div className="acl-mods-pop-label">{label}</div>
+        <div className={`acl-mods-pop-status${reason ? ' acl-mods-pop-status--blocked' : ''}`}>
+          {reason || `${status}${note}`}
+        </div>
+      </div>
     </div>
   );
 }

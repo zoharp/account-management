@@ -9,6 +9,10 @@ Newest first.
 
 ---
 
+**1.17.1** (2026-12-11) — **Modules popover: switch beside the wrong name; ALM group.** User: "i activate defects module and its still disable" (screenshot). Cause: in the 1.16.1 grid each `ModuleSwitch` was `[label][switch]`, so a cell's switch sat flush against the *next* cell's label — Risk's switch read as Defects'. Every click went out as `module: "risk"`: master `security_audit_log` shows only `account_module_changed` risk off→on pairs (23:28–23:45Z), the Fly trace log only `risk=0`/`risk=1` saves, never `defects=1`; the Defects save itself works (posted the whole row with `allow_defects=1` to a local trace instance → stored). Fix in `AccountsClient.tsx`: switch first, then label; the label/status block is clickable too (`.acl-mods-pop-text--click`), not when blocked or busy. User: "put these in alm" — new `ALM` group in `MODULE_GROUPS` (`trace`, `risk`, `defects`, = the trace app's *Design Control / ALM* nav section); QMS is now Training, Doc Review, Supplier Portal, Asset Management, BOM, SBOM. Also noted: a failed save on the traceability-owned path of `PUT /api/accounts/modules` writes no audit row (only a toast) — unchanged. Verified: `tsc --noEmit`, `next build`. Not opened in a browser; not deployed.
+
+---
+
 **1.17.0** (2026-12-11) — **Defects licence switch.** User: "add it to account management" (the Defects module, traceability-matrix 6.2.0, `account_access.allow_defects`, opt-in). Done like Asset Management (1.14.0): `ModuleKey` `defects`, catalog entry *Defects* in the QMS group after Risk, `moduleFlag` reads it opt-in (absent = OFF), `supportsDefects()` + `supports_defects` on both account routes, 409 on an instance without the column (`PUT /api/accounts/modules`, `PUT /api/accounts/trace/[tenant]`, `setTraceModules`), tick *Defects* on the Traceability panel after Risk Management, pill hint in `AccountsClient.tsx`. Server side already in traceability-matrix (`admin_api.py` `allow_defects`). Verified: `tsc --noEmit` clean. Not opened in a browser; not deployed.
 
 ---

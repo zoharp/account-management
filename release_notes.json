@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.17.1",
+    "date": "2026-12-11",
+    "changes": [
+      "🐛 Accounts → Modules: each switch now sits before its own module name. Before, a switch sat right beside the next module's name, so the switch that looked like Defects' actually turned Risk off and on. Clicking a module's name now toggles it too.",
+      "🎨 Accounts → Modules has an ALM group: Traceability, Risk and Defects. QMS keeps Training, Doc Review, Supplier Portal, Asset Management, BOM and SBOM."
+    ]
+  },
+  {
     "version": "1.17.0",
     "date": "2026-12-11",
     "changes": [
