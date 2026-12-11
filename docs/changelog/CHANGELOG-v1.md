@@ -9,6 +9,10 @@ Newest first.
 
 ---
 
+**1.17.0** (2026-12-11) — **Defects licence switch.** User: "add it to account management" (the Defects module, traceability-matrix 6.2.0, `account_access.allow_defects`, opt-in). Done like Asset Management (1.14.0): `ModuleKey` `defects`, catalog entry *Defects* in the QMS group after Risk, `moduleFlag` reads it opt-in (absent = OFF), `supportsDefects()` + `supports_defects` on both account routes, 409 on an instance without the column (`PUT /api/accounts/modules`, `PUT /api/accounts/trace/[tenant]`, `setTraceModules`), tick *Defects* on the Traceability panel after Risk Management, pill hint in `AccountsClient.tsx`. Server side already in traceability-matrix (`admin_api.py` `allow_defects`). Verified: `tsc --noEmit` clean. Not opened in a browser; not deployed.
+
+---
+
 **1.16.1** (2026-12-11) — **Modules popover grouped by type.** User (screenshot of the 320 px popover scrolling through 17 switches): "make it 3 or 4 rows by type". `MODULE_GROUPS` + `groupedModules()` in `src/lib/module-catalog.ts` (Platform: Ask Paul, Multi-language, Home page · QMS: Traceability, Training, Doc Review, Supplier Portal, Asset Management, Risk, BOM, SBOM · Integrations: Jira, GitHub, Azure DevOps · Regulatory (Ask Paul): 510(k), MDSAP, Standards; a module missing from the groups lands in a trailing *Other* so it is never hidden). The popover in `AccountsClient.tsx` is `min(840px, viewport − 16)` wide and renders one titled section per group, switches in a `repeat(auto-fill, minmax(190px, 1fr))` grid (`.acl-mods-pop-group*`, `.acl-mods-pop-grid` in `globals.css`). Placement logic unchanged. Verified: `tsc --noEmit` clean. Not opened in a browser.
 
 ---

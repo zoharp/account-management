@@ -83,6 +83,7 @@ export type ModuleKey =
   | 'review'
   | 'supplier_portal'
   | 'assets'
+  | 'defects'
   | 'multi_language'
   | 'home'
   | 'risk'
@@ -199,6 +200,8 @@ export interface TraceSourceStatus {
   supports_home: boolean;
   /** False when the instance predates `allow_assets` (traceability-matrix 5.1.0). Opt-in, so absent reads as OFF. */
   supports_assets: boolean;
+  /** False when the instance predates `allow_defects` (traceability-matrix 6.2.0). Opt-in, so absent reads as OFF. */
+  supports_defects: boolean;
   /** False when the instance predates `allow_sbom` (< 4.30.0). Opt-in, so absent reads as OFF. */
   supports_sbom: boolean;
   /** Which instance answered — shown in the UI so local-vs-Fly is never a guess. */

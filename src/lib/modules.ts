@@ -228,6 +228,8 @@ function buildRow(args: {
   const homeModule = unknown ? null : signedIn && moduleFlag(trace, 'home');
   // And Asset Management: an absent `allow_assets` (instance older than traceability-matrix 5.1.0) reads as OFF.
   const assetsModule = unknown ? null : signedIn && moduleFlag(trace, 'assets');
+  // And Defects: an absent `allow_defects` (instance older than traceability-matrix 6.2.0) reads as OFF.
+  const defectsModule = unknown ? null : signedIn && moduleFlag(trace, 'defects');
   // And the Software BOM: an absent `allow_sbom` (pre-4.30.0 instance) reads as OFF.
   const sbomModule = unknown ? null : signedIn && moduleFlag(trace, 'sbom');
 
@@ -290,6 +292,7 @@ function buildRow(args: {
       ado: adoModule,
       supplier_portal: supplierPortalModule,
       assets: assetsModule,
+      defects: defectsModule,
       multi_language: multiLanguageModule,
       home: homeModule,
       bom: bomModule,

@@ -40,6 +40,7 @@ import {
   supportsMultiLanguage,
   supportsHome,
   supportsAssets,
+  supportsDefects,
   supportsSbom,
   supportsModules,
   hasReachableModule,
@@ -138,6 +139,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ tenant: string
       supports_multi_language: supportsMultiLanguage(rows),
       supports_home: supportsHome(rows),
       supports_assets: supportsAssets(rows),
+      supports_defects: supportsDefects(rows),
       supports_sbom: supportsSbom(rows),
     });
   } catch (e) {
@@ -299,6 +301,18 @@ export async function PUT(req: Request, ctx: { params: Promise<{ tenant: string 
       );
     }
 
+    if (!supportsDefects(rows) && body.allow_defects !== undefined) {
+      // And for Defects, added in traceability-matrix 6.2.0 (2026-12-11).
+      return Response.json(
+        {
+          detail:
+            'This traceability instance predates the Defects licence and would silently ' +
+            'discard the change. Deploy traceability-matrix 6.2.0 (Defects) first.',
+        },
+        { status: 409 },
+      );
+    }
+
     if (!supportsSbom(rows) && body.allow_sbom !== undefined) {
       // And for the Software BOM, added in 4.30.0.
       return Response.json(
@@ -342,6 +356,8 @@ export async function PUT(req: Request, ctx: { params: Promise<{ tenant: string 
       allow_home: 0,
       // And Asset Management (5.1.0).
       allow_assets: 0,
+      // And Defects (6.2.0).
+      allow_defects: 0,
       // And the Software BOM.
       allow_sbom: 0,
       allow_ask_paul: 1,
@@ -366,6 +382,7 @@ export async function PUT(req: Request, ctx: { params: Promise<{ tenant: string 
       allow_multi_language: flag('allow_multi_language', base.allow_multi_language ?? 0),
       allow_home: flag('allow_home', base.allow_home ?? 0),
       allow_assets: flag('allow_assets', base.allow_assets ?? 0),
+      allow_defects: flag('allow_defects', base.allow_defects ?? 0),
       allow_sbom: flag('allow_sbom', base.allow_sbom ?? 0),
       allow_ask_paul: flag('allow_ask_paul', base.allow_ask_paul ?? 1),
       note: typeof body.note === 'string' ? body.note : (base.note ?? ''),

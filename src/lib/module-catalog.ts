@@ -75,6 +75,9 @@ export const MODULES: readonly ModuleDef[] = [
   // Risk Management (traceability-matrix 4.12.0), `account_access.allow_risk`. OPT-IN
   // like BOM and Doc Review.
   { key: 'risk', label: 'Risk', source: 'trace' },
+  // Defects (traceability-matrix 6.2.0, 2026-12-11), `account_access.allow_defects`. An ALM module:
+  // defect panels, kanban by workflow, charts. OPT-IN like Risk: absent reads as OFF.
+  { key: 'defects', label: 'Defects', source: 'trace' },
   // Integrations — the Jira connector (traceability-matrix 4.25.0),
   // `account_access.allow_integrations`. OPT-IN like Risk. The Jira secrets are NOT
   // set here: each account enters its own on its Integrations screen (encrypted,
@@ -111,7 +114,7 @@ export const MODULE_GROUPS: readonly { title: string; keys: readonly ModuleKey[]
   { title: 'Platform', keys: ['ask_paul', 'multi_language', 'home'] },
   {
     title: 'QMS',
-    keys: ['trace', 'training', 'review', 'supplier_portal', 'assets', 'risk', 'bom', 'sbom'],
+    keys: ['trace', 'training', 'review', 'supplier_portal', 'assets', 'risk', 'defects', 'bom', 'sbom'],
   },
   { title: 'Integrations', keys: ['integrations', 'github', 'ado'] },
   { title: 'Regulatory (Ask Paul)', keys: ['fda_510k', 'mdsap', 'standards'] },

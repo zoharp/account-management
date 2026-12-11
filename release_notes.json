@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.17.0",
+    "date": "2026-12-11",
+    "changes": [
+      "✨ Accounts → Modules and the Traceability panel have a Defects switch: turn the Defects module on or off per account. Off by default; it needs traceability-matrix 6.2.0 on the account's server."
+    ]
+  },
+  {
     "version": "1.16.1",
     "date": "2026-12-11",
     "changes": [

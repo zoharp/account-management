@@ -9,6 +9,7 @@ the `release-management` convention.
 
 | Version | Date | Summary |
 |---|---|---|
+| `1.17.0` | 2026-12-11 | **Defects licence switch** (`allow_defects`, traceability-matrix 6.2.0): module pill *Defects* (QMS row, after Risk) + tick on the Traceability panel (after Risk Management); opt-in, `supportsDefects` → 409 / hint on an instance without the column. |
 | `1.16.1` | 2026-12-11 | **Modules popover grouped by type** — Platform / QMS / Integrations / Regulatory rows, four switches across, no scrolling. |
 | `1.16.0` | 2026-12-09 | **Presentations: personal links** — one link per person opens every deck for the days chosen (Never for your own); copy, extend, cancel, see what was read; statistics name who opened each deck (2026-12-10). Needs traceability-matrix 6.1.2. |
 | `1.15.4` | 2026-12-09 | **Sticky layout** — the sidebar stays put; the Accounts grid scrolls in its card with a sticky header and Total row. |

@@ -13,6 +13,7 @@
  *   multi_language  → trace `account_access.allow_multi_language` (UI language picker, off = English only; opt-in, traceability-matrix 2026-11-12)
  *   home            → trace `account_access.allow_home` (the Home landing page; opt-in, traceability-matrix 2026-11-13)
  *   assets          → trace `account_access.allow_assets` (Asset Management, QMS module; opt-in, traceability-matrix 5.1.0, 2026-11-26)
+ *   defects         → trace `account_access.allow_defects` (Defects, ALM module; opt-in, traceability-matrix 6.2.0, 2026-12-11)
  *   ask_paul  → BOTH master `accounts.is_active` AND trace `allow_ask_paul`
  *
  * ## Why Ask Paul writes two systems
@@ -59,6 +60,7 @@ import {
   supportsMultiLanguage,
   supportsHome,
   supportsAssets,
+  supportsDefects,
   supportsSbom,
   supportsModules,
   hasReachableModule,
@@ -99,6 +101,7 @@ const MODULE_KEYS: ModuleKey[] = [
   'multi_language',
   'home',
   'risk',
+  'defects',
   'integrations',
   'github',
   'ado',
@@ -112,7 +115,7 @@ const MODULE_KEYS: ModuleKey[] = [
 /** The `account_access` column each module is licensed by. */
 const MODULE_COLUMN: Record<
   Exclude<ModuleKey, RegulatoryModuleKey>,
-  'allow_ask_paul' | 'allow_trace' | 'allow_training' | 'allow_review' | 'allow_risk' | 'allow_integrations' | 'allow_github' | 'allow_azure_devops' | 'allow_supplier_portal' | 'allow_assets' | 'allow_multi_language' | 'allow_home' | 'allow_bom' | 'allow_sbom'
+  'allow_ask_paul' | 'allow_trace' | 'allow_training' | 'allow_review' | 'allow_risk' | 'allow_integrations' | 'allow_github' | 'allow_azure_devops' | 'allow_supplier_portal' | 'allow_assets' | 'allow_defects' | 'allow_multi_language' | 'allow_home' | 'allow_bom' | 'allow_sbom'
 > = {
   ask_paul: 'allow_ask_paul',
   trace: 'allow_trace',
@@ -124,6 +127,7 @@ const MODULE_COLUMN: Record<
   ado: 'allow_azure_devops',
   supplier_portal: 'allow_supplier_portal',
   assets: 'allow_assets',
+  defects: 'allow_defects',
   multi_language: 'allow_multi_language',
   home: 'allow_home',
   bom: 'allow_bom',
@@ -413,6 +417,18 @@ export async function PUT(req: Request) {
           detail:
             'This traceability instance predates the Supplier Portal licence and would silently ' +
             'discard the change. Deploy the traceability-matrix Supplier Portal release (2026-11-12) first.',
+        },
+        { status: 409 },
+      );
+    }
+
+    // And Defects' (traceability-matrix 6.2.0, 2026-12-11).
+    if (module === 'defects' && !supportsDefects(rows)) {
+      return Response.json(
+        {
+          detail:
+            'This traceability instance predates the Defects licence and would silently ' +
+            'discard the change. Deploy traceability-matrix 6.2.0 (Defects) first.',
         },
         { status: 409 },
       );

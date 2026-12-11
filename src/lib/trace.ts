@@ -96,6 +96,8 @@ export interface TraceAccountRow {
   allow_home?: number;
   /** Asset Management licence (QMS module), added in traceability-matrix 5.1.0 (2026-11-26). OPT-IN. */
   allow_assets?: number;
+  /** Defects licence (ALM module), added in traceability-matrix 6.2.0 (2026-12-11). OPT-IN. */
+  allow_defects?: number;
   /** Software BOM licence, added in 4.30.0. OPT-IN; opens the BOM module on its own. */
   allow_sbom?: number;
   /** Ask Paul (QMS AI) licence and name override, added in 3.27.0. */
@@ -150,6 +152,8 @@ export function moduleFlag(row: TraceAccountRow | undefined, key: ModuleKey): bo
   if (key === 'home') return Boolean(row.allow_home);
   // And Asset Management (traceability-matrix 5.1.0, 2026-11-26).
   if (key === 'assets') return Boolean(row.allow_assets);
+  // And Defects (traceability-matrix 6.2.0, 2026-12-11).
+  if (key === 'defects') return Boolean(row.allow_defects);
   // And the Software BOM (4.30.0).
   if (key === 'sbom') return Boolean(row.allow_sbom);
   const value =
@@ -223,6 +227,11 @@ export function supportsHome(rows: TraceAccountRow[]): boolean {
 /** Does it carry `allow_assets`? (traceability-matrix 5.1.0, 2026-11-26) Same silent-discard reason as `supportsBom`. */
 export function supportsAssets(rows: TraceAccountRow[]): boolean {
   return rows.some((r) => r.allow_assets !== undefined);
+}
+
+/** Does it carry `allow_defects`? (traceability-matrix 6.2.0, 2026-12-11) Same silent-discard reason as `supportsBom`. */
+export function supportsDefects(rows: TraceAccountRow[]): boolean {
+  return rows.some((r) => r.allow_defects !== undefined);
 }
 
 /** Does it carry `allow_sbom`? (4.30.0) Same silent-discard reason as `supportsBom`. */
@@ -592,6 +601,7 @@ export function newTraceAccountRow(tenant: string, region: DataRegion): TraceAcc
     allow_multi_language: 0,
     allow_home: 0,
     allow_assets: 0,
+    allow_defects: 0,
     allow_sbom: 0,
     allow_ask_paul: 0,
   };
@@ -744,6 +754,16 @@ export async function upsertTraceModules(
       );
     }
     changes.allow_assets = modules.assets ? 1 : 0;
+  }
+  if (modules.defects !== undefined) {
+    if (modules.defects && !supportsDefects(rows)) {
+      throw new TraceApiError(
+        'this traceability instance predates the Defects licence (needs traceability-matrix ' +
+          '6.2.0) and would have silently discarded it',
+        409,
+      );
+    }
+    changes.allow_defects = modules.defects ? 1 : 0;
   }
   if (modules.sbom !== undefined) {
     if (modules.sbom && !supportsSbom(rows)) {

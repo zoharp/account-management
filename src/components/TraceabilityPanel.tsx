@@ -53,6 +53,7 @@ export default function TraceabilityPanel({
   const [supportsMultiLanguage, setSupportsMultiLanguage] = useState(false);
   const [supportsHome, setSupportsHome] = useState(false);
   const [supportsAssets, setSupportsAssets] = useState(false);
+  const [supportsDefects, setSupportsDefects] = useState(false);
   const [supportsSbom, setSupportsSbom] = useState(false);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState<{ kind: 'ok' | 'bad' | ''; text: string }>({
@@ -75,6 +76,7 @@ export default function TraceabilityPanel({
   const [allowMultiLanguage, setAllowMultiLanguage] = useState(false);
   const [allowHome, setAllowHome] = useState(false);
   const [allowAssets, setAllowAssets] = useState(false);
+  const [allowDefects, setAllowDefects] = useState(false);
   const [allowSbom, setAllowSbom] = useState(false);
   const [note, setNote] = useState('');
 
@@ -100,6 +102,7 @@ export default function TraceabilityPanel({
       setSupportsMultiLanguage(Boolean(data.supports_multi_language));
       setSupportsHome(Boolean(data.supports_home));
       setSupportsAssets(Boolean(data.supports_assets));
+      setSupportsDefects(Boolean(data.supports_defects));
       setSupportsSbom(Boolean(data.supports_sbom));
       const r = data.row;
       setAllowAccess(r ? Boolean(r.allow_access) : true);
@@ -117,6 +120,7 @@ export default function TraceabilityPanel({
       setAllowMultiLanguage(on(r?.allow_multi_language, false));
       setAllowHome(on(r?.allow_home, false));
       setAllowAssets(on(r?.allow_assets, false));
+      setAllowDefects(on(r?.allow_defects, false));
       setAllowSbom(on(r?.allow_sbom, false));
       setNote(r?.note ?? '');
     } catch (e) {
@@ -164,6 +168,7 @@ export default function TraceabilityPanel({
           ...(supportsMultiLanguage ? { allow_multi_language: allowMultiLanguage } : {}),
           ...(supportsHome ? { allow_home: allowHome } : {}),
           ...(supportsAssets ? { allow_assets: allowAssets } : {}),
+          ...(supportsDefects ? { allow_defects: allowDefects } : {}),
           ...(supportsSbom ? { allow_sbom: allowSbom } : {}),
           note,
         }),
@@ -311,6 +316,19 @@ export default function TraceabilityPanel({
               <p className="acl-hint">
                 Risk Management needs traceability-matrix 4.12.0 on this tenant&apos;s instance
                 before it can be licensed.
+              </p>
+            )}
+            {supportsDefects ? (
+              <Check
+                label="Defects"
+                hint="Defect panels on Orcanos defects: kanban board by workflow, list view, charts, defect page with status flow, steps and discussion. Off by default; customers do not see it until this is ticked. Panels are then set up inside the module."
+                checked={allowDefects}
+                onChange={setAllowDefects}
+              />
+            ) : (
+              <p className="acl-hint">
+                Defects needs traceability-matrix 6.2.0 on this tenant&apos;s instance before it can
+                be licensed.
               </p>
             )}
             {supportsIntegrations ? (

@@ -531,6 +531,9 @@ function disabledReason(
   if (key === 'assets' && !trace.supports_assets && row.modules.assets !== true) {
     return 'This traceability instance predates the Asset Management licence — deploy traceability-matrix 5.1.0 first.';
   }
+  if (key === 'defects' && !trace.supports_defects && row.modules.defects !== true) {
+    return 'This traceability instance predates the Defects licence — deploy traceability-matrix 6.2.0 first.';
+  }
   if (key === 'multi_language' && !trace.supports_multi_language && row.modules.multi_language !== true) {
     return 'This traceability instance predates the Multi-language licence — deploy the traceability-matrix Multi-language release (2026-11-12) first.';
   }
