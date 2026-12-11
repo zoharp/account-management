@@ -101,3 +101,35 @@ export const MODULES: readonly ModuleDef[] = [
   { key: 'mdsap', label: 'MDSAP', source: 'master' },
   { key: 'standards', label: 'Standards', source: 'master' },
 ];
+
+/**
+ * The modules grouped by type — the Accounts grid's Modules popover shows one row per
+ * group. Every key in MODULES must appear in exactly one group; `groupedModules()`
+ * puts any it misses in a trailing "Other" group so a new module is never hidden.
+ */
+export const MODULE_GROUPS: readonly { title: string; keys: readonly ModuleKey[] }[] = [
+  { title: 'Platform', keys: ['ask_paul', 'multi_language', 'home'] },
+  {
+    title: 'QMS',
+    keys: ['trace', 'training', 'review', 'supplier_portal', 'assets', 'risk', 'bom', 'sbom'],
+  },
+  { title: 'Integrations', keys: ['integrations', 'github', 'ado'] },
+  { title: 'Regulatory (Ask Paul)', keys: ['fda_510k', 'mdsap', 'standards'] },
+];
+
+export function groupedModules(): { title: string; modules: ModuleDef[] }[] {
+  const byKey = new Map(MODULES.map((m) => [m.key, m]));
+  const used = new Set<ModuleKey>();
+  const groups = MODULE_GROUPS.map((g) => ({
+    title: g.title,
+    modules: g.keys.flatMap((k) => {
+      const m = byKey.get(k);
+      if (!m) return [];
+      used.add(k);
+      return [m];
+    }),
+  }));
+  const rest = MODULES.filter((m) => !used.has(m.key));
+  if (rest.length) groups.push({ title: 'Other', modules: [...rest] });
+  return groups;
+}

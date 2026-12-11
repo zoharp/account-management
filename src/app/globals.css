@@ -739,11 +739,32 @@ a.btn-sm {
   margin-bottom: 4px;
 }
 
+/* One row per module type; switches sit four across inside it. */
+.acl-mods-pop-group {
+  padding: 4px 6px 6px;
+}
+
+.acl-mods-pop-group + .acl-mods-pop-group {
+  border-top: 1px solid var(--border);
+}
+
+.acl-mods-pop-group-title {
+  padding: 4px 8px 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-primary);
+}
+
+.acl-mods-pop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+}
+
 .acl-mods-pop-row {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 8px 14px;
+  padding: 6px 8px;
 }
 
 .acl-mods-pop-text {

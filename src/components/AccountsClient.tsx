@@ -5,7 +5,7 @@ import AccountManageModal from './AccountManageModal';
 import { AccessProvider } from './AccessContext';
 import { can, type ConsoleAccess } from '@/lib/console-access-key';
 import CreateAccountModal from './CreateAccountModal';
-import { isRegulatoryModule, MODULES } from '@/lib/module-catalog';
+import { groupedModules, isRegulatoryModule, MODULES } from '@/lib/module-catalog';
 import { ASK_PAUL_URLS, REGION_LABELS, coerceRegion } from '@/lib/regions';
 import { ACCOUNT_KINDS, kindKeyOf, kindLabel, readKindFilter, writeKindFilter, type KindFilter } from '@/lib/account-kind-key';
 import type { AccountKind, MergedAccountRow, ModuleKey, TraceSourceStatus } from '@/lib/types';
@@ -613,7 +613,8 @@ function ModulesCell({
   useLayoutEffect(() => {
     if (!open || !triggerRef.current) return;
     const r = triggerRef.current.getBoundingClientRect();
-    const width = 320;
+    // Wide enough for four switches side by side — one row per module type.
+    const width = Math.min(840, window.innerWidth - 16);
     const gap = 6;
     const margin = 8;
     const left = Math.max(margin, Math.min(r.left, window.innerWidth - width - margin));
@@ -689,16 +690,23 @@ function ModulesCell({
           aria-label={`Modules for ${row.account_name}`}
         >
           <div className="acl-mods-pop-head">Modules · {row.account_name}</div>
-          {MODULES.map((m) => (
-            <ModuleSwitch
-              key={m.key}
-              label={m.label}
-              state={row.modules[m.key]}
-              busy={busy === `${row.key}:${m.key}`}
-              reason={readOnly ? 'Your access is View only — ask an Admin for Change.' : disabledReason(row, m.key, trace)}
-              note={scopeNote(row, m.key, trace)}
-              onToggle={(next) => onToggle(m.key, next)}
-            />
+          {groupedModules().map((g) => (
+            <section key={g.title} className="acl-mods-pop-group">
+              <div className="acl-mods-pop-group-title">{g.title}</div>
+              <div className="acl-mods-pop-grid">
+                {g.modules.map((m) => (
+                  <ModuleSwitch
+                    key={m.key}
+                    label={m.label}
+                    state={row.modules[m.key]}
+                    busy={busy === `${row.key}:${m.key}`}
+                    reason={readOnly ? 'Your access is View only — ask an Admin for Change.' : disabledReason(row, m.key, trace)}
+                    note={scopeNote(row, m.key, trace)}
+                    onToggle={(next) => onToggle(m.key, next)}
+                  />
+                ))}
+              </div>
+            </section>
           ))}
         </div>
       )}

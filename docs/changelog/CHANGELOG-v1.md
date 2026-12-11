@@ -9,6 +9,10 @@ Newest first.
 
 ---
 
+**1.16.1** (2026-12-11) — **Modules popover grouped by type.** User (screenshot of the 320 px popover scrolling through 17 switches): "make it 3 or 4 rows by type". `MODULE_GROUPS` + `groupedModules()` in `src/lib/module-catalog.ts` (Platform: Ask Paul, Multi-language, Home page · QMS: Traceability, Training, Doc Review, Supplier Portal, Asset Management, Risk, BOM, SBOM · Integrations: Jira, GitHub, Azure DevOps · Regulatory (Ask Paul): 510(k), MDSAP, Standards; a module missing from the groups lands in a trailing *Other* so it is never hidden). The popover in `AccountsClient.tsx` is `min(840px, viewport − 16)` wide and renders one titled section per group, switches in a `repeat(auto-fill, minmax(190px, 1fr))` grid (`.acl-mods-pop-group*`, `.acl-mods-pop-grid` in `globals.css`). Placement logic unchanged. Verified: `tsc --noEmit` clean. Not opened in a browser.
+
+---
+
 **1.16.0** (2026-12-09) — **Presentations: personal links.** User: the customer decks were open on the internet — "send links that
 are valid for a period of time … one link always open for me". Decided in chat: one link per person that opens every deck,
 days chosen per link, Never for the owner, made here, US only. New *Personal links* card at the top of `/presentations`

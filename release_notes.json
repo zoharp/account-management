@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.16.1",
+    "date": "2026-12-11",
+    "changes": [
+      "🎨 Accounts → the Modules switch panel is wider and grouped by type — Platform, QMS, Integrations and Regulatory (Ask Paul) — one row each, so every module fits without scrolling."
+    ]
+  },
+  {
     "version": "1.16.0",
     "date": "2026-12-09",
     "changes": [

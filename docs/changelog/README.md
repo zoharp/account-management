@@ -9,6 +9,7 @@ the `release-management` convention.
 
 | Version | Date | Summary |
 |---|---|---|
+| `1.16.1` | 2026-12-11 | **Modules popover grouped by type** — Platform / QMS / Integrations / Regulatory rows, four switches across, no scrolling. |
 | `1.16.0` | 2026-12-09 | **Presentations: personal links** — one link per person opens every deck for the days chosen (Never for your own); copy, extend, cancel, see what was read; statistics name who opened each deck (2026-12-10). Needs traceability-matrix 6.1.2. |
 | `1.15.4` | 2026-12-09 | **Sticky layout** — the sidebar stays put; the Accounts grid scrolls in its card with a sticky header and Total row. |
 | `1.15.3` | 2026-12-07 | **Account window scroll** — the scroll moved to a div around the read-only fieldset (Chrome does not pass a flex height limit through `<fieldset>`; 1.15.2's fix did nothing). |
