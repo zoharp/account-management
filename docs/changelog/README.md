@@ -9,6 +9,7 @@ the `release-management` convention.
 
 | Version | Date | Summary |
 |---|---|---|
+| `1.18.0` | 2026-12-12 | **Console sign-in settings in master `platform_settings.console_auth`** — not borrowed from `orcanosdemo`; `PLATFORM_ACCOUNT` removed; Google client id fixed. (+ Security page, parallel chat) |
 | `1.17.2` | 2026-12-12 | **Google sign-in for Orcanos-registered staff** — case-insensitive email match; Google no longer overwrites the Orcanos admin answer. |
 | `1.17.1` | 2026-12-11 | **Modules popover fix + ALM group** — switch now before its own name (Risk's switch sat beside "Defects"); ALM = Traceability, Risk, Defects. |
 | `1.17.0` | 2026-12-11 | **Defects licence switch** (`allow_defects`, traceability-matrix 6.2.0): module pill *Defects* (QMS row, after Risk) + tick on the Traceability panel (after Risk Management); opt-in, `supportsDefects` → 409 / hint on an instance without the column. |
