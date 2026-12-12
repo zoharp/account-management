@@ -26,10 +26,9 @@
  * existing admin, and password resets go through Orcanos itself now.
  */
 
-import { orcanosLoginHostAllowlist, orcanosLoginUrl, platformAccount } from '@/lib/env';
-import { accountCiFilter, pgGet } from '@/lib/supabase';
+import { orcanosLoginHostAllowlist, orcanosLoginUrl } from '@/lib/env';
+import { CONSOLE_ACCOUNT, getConsoleAuthConfig } from '@/lib/console-auth';
 import {
-  getAuthMethodsConfig,
   findUserByEmailOrOrcanosUserName,
   findUserByOrcanosIdentity,
   linkOrcanosAccount,
@@ -43,7 +42,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request) {
-  const account = platformAccount();
+  const account = CONSOLE_ACCOUNT;
   // `identifier` is the current field name; `email` is still accepted so an
   // older client (or a saved request) keeps working.
   const body = (await req.json().catch(() => ({}))) as {
@@ -61,7 +60,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const config = await getAuthMethodsConfig(account);
+  const config = await getConsoleAuthConfig();
   if (!config?.local_enabled) {
     return Response.json({ detail: 'Local auth not enabled for this account' }, { status: 403 });
   }
@@ -83,15 +82,11 @@ export async function POST(req: Request) {
   // allowlist is what stops that: `Is_admin` means something again only because
   // the host that asserted it is one of ours.
   //
-  // Resolution order: what was typed → the platform account's own stored
-  // `orcanos_api_url` → `ORCANOS_LOGIN_URL` (default `app.orcanos.com/orcanos`).
-  const accountRows = await pgGet<Array<{ orcanos_api_url: string | null }>>(
-    `accounts?account_name=${accountCiFilter(account)}&select=orcanos_api_url`,
-  );
+  // Resolution order: what was typed → `ORCANOS_LOGIN_URL` (default `app.orcanos.com/orcanos`).
+  // Before 1.18.0 a tenant account's stored `orcanos_api_url` (PLATFORM_ACCOUNT = orcanosdemo)
+  // sat in between, which pointed an untyped sign-in at the demo tenant.
   const requestedUrl = (body.orcanosUrl ?? '').trim();
-  const apiUrl = normalizeOrcanosUrl(
-    requestedUrl || accountRows[0]?.orcanos_api_url || orcanosLoginUrl(),
-  );
+  const apiUrl = normalizeOrcanosUrl(requestedUrl || orcanosLoginUrl());
 
   // Applied only to a URL that arrived on the request. A URL from the database
   // or the environment is server-side already, which is where an on-prem
@@ -122,8 +117,7 @@ export async function POST(req: Request) {
 
   // The tenant segment of whatever URL we ended up with (e.g. `orcanosdemo` in
   // `https://app.orcanos.com/orcanosdemo/api/v2/Json`) — the value QW_Login
-  // itself reports as `Virtual_dir`, and NOT the PLATFORM_ACCOUNT label, which
-  // is only the master-DB config-row key. Now that the URL can come from the
+  // itself reports as `Virtual_dir`, and NOT the console's label. Now that the URL can come from the
   // request, comparing the two catches a mistyped tenant path against a real
   // Orcanos server; it is no longer a security boundary.
   const expectedVirtualDir = orcanosVirtualDirFromUrl(apiUrl);

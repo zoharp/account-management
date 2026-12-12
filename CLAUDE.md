@@ -4,7 +4,7 @@ Read this before changing anything here. **This file is the source of truth** fo
 how to work in this repo; the other docs go deeper on one topic each.
 
 ### Current versions (update after every bump)
-- **App:** `1.17.2`
+- **App:** `1.18.0`
 
 Release history is **not** kept in this file — it is
 [`docs/changelog/CHANGELOG-v1.md`](docs/changelog/CHANGELOG-v1.md) (long form; v0.x in `CHANGELOG-v0.md`) and
@@ -64,11 +64,11 @@ that table first; the screen cannot tell you anything.
 A new person needs an Orcanos admin user *and* a hand-inserted master `users` row with the right
 `orcanos_user_name` — being an Orcanos admin alone gives `Invalid credentials` (`no_such_user`).
 
-⚠️ **Google sign-in is broken in production (found 2026-09-28).** The `orcanosdemo`
-`auth_methods.google_client_id` ends `.apps.googleusercontent` — no `.com` — so Google answers
-`401 invalid_client`; with `.com` it answers `redirect_uri_mismatch`, because
-`https://accounts.orcanos.ai/auth/callback` is not registered on that client. The ✅ Google row
-above predates this.
+⚠️ **Google sign-in was broken in production (found 2026-09-28)** — the client id lacked `.com`.
+Fixed in the new `console_auth` row (1.18.0, 2026-12-12). **Still needed:**
+`https://accounts.orcanos.ai/auth/callback` on that Google client's redirect URIs, else
+`redirect_uri_mismatch`. Google sign-in finds the person by `users.email` (case-insensitive since
+1.17.2) and keeps the Orcanos `Is_admin` answer from their last Orcanos sign-in.
 
 1. **The identity was someone else's.** `users.id=1` (`zoharp@orcanos.com`) carried
    `orcanos_user_name='rami.azulay'` — test data this file had warned about since 0.2.0. The route
@@ -147,11 +147,12 @@ at the user's request.** Read that section before assuming anything about QMS AI
 and in `?account=` on shared links, and neither followed the rename. The `account_llm_keys`
 orphaning that section warns about *was* prevented — see below.
 
-`PLATFORM_ACCOUNT` in `.env.local` moved to `orcanosdemo` with it. **Set the same value in Vercel
-before deploying**; with the old value `GET /api/auth/config` answers 404 and the login screen
-offers no sign-in method at all. The login screen still renders the *orcanosdemo* account's OAuth
-clients — that is the client the `/auth/callback` URI must be registered on. The staff gate is
-unaffected (`PLATFORM_EMAIL_DOMAIN` is a separate variable).
+**Since 1.18.0 the console's login has nothing to do with any tenant.** Its sign-in methods
+(Google / Microsoft / email+Orcanos, client ids, encrypted secrets) are master `platform_settings`
+row **`console_auth`** (`lib/console-auth.ts`, SCHEMA.md §4); `PLATFORM_ACCOUNT` (was
+`orcanosdemo`) is removed from the code. Sessions and audit rows carry the label
+`account-management`. No `console_auth` row = no sign-in methods on the login screen. Google needs
+`https://accounts.orcanos.ai/auth/callback` registered on that row's Google client.
 
 **Renaming an account is a multi-table write.** `account_name` is a text key with **no foreign key**
 in `auth_methods`, `account_llm_keys`, `account_usage_logs`, `account_provisioning` and
@@ -370,7 +371,7 @@ on a `users` row; no more SQL editor. Things to keep:
 - **A username already set on another row is refused (409)** — the login looks the name up across rows.
 - **Nobody can remove themselves** — the last admin doing so locks everyone out.
 - Audited as `staff_added` / `staff_updated` / `staff_removed` (*Users & access* group).
-`auth_methods` and `PLATFORM_ACCOUNT` are still SQL-editor only.
+The console's sign-in settings (`console_auth`, 1.18.0) are still SQL / Management API only.
 
 **Console permissions (1.15.0, corrected 1.15.1)** — full access = **Orcanos `Is_admin` at sign-in**, not anything set here.
 Anyone else (Professional Services) gets the level ticked on the Staff screen: View ⊂ Change ⊂ Create ⊂
@@ -575,7 +576,7 @@ client-safe `lib/trace-env-key.ts`); every trace call resolves it (15 s cache pe
    calls `POST /api/accounts/delete`: traceability purge + region directory → the Supabase
    project(s), including orphans from failed provisioning jobs → master name-keyed rows →
    `accounts` **last**, so a partial failure stays in the list and is re-runnable. It refuses
-   `PLATFORM_ACCOUNT`, the master project, a project or tenant another account still uses, and a
+   the master project, a project or tenant another account still uses, and a
    tenant that differs from the one the server derives. `security_audit_log` and `users` are
    kept on purpose. **Never run against a live customer without a backup — nothing is
    recoverable, Supabase included.**

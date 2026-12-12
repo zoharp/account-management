@@ -229,18 +229,23 @@ the join key `POST /api/auth/local/login` uses to verify a password via
 `orcanos_user_name` is admin-set (the **Staff** page since 1.9.0); `orcanos_account` is
 filled by the app itself on that row's first successful `QW_Login`.
 
-`auth_methods` is read for exactly one account — the one named by
-`PLATFORM_ACCOUNT` — to decide what the login screen offers:
-`google_enabled` / `google_client_id`, `office365_enabled` /
-`office365_client_id` / `office365_tenant`, `local_enabled` / `password_policy`.
-Client **secrets** stay server-side; only `client_id` and `tenant` reach the
-browser.
+**This app no longer reads `auth_methods` (1.18.0).** It is QMS's per-tenant table. Until 1.17.x
+the console borrowed the `orcanosdemo` row (named by the `PLATFORM_ACCOUNT` env var, now removed),
+tying the console's login to a customer tenant. The console's sign-in settings are now the
+master `platform_settings` row **`console_auth`** (1.18.0, `lib/console-auth.ts`):
 
-If `PLATFORM_ACCOUNT` names an account with no `auth_methods` row,
-`GET /api/auth/config` answers 404 with a message saying exactly that. In the
-current master DB two accounts have such a row — **`orcanosdemo`** and
-**`orca60`** (renamed from `demo` and `Medical Portal` on 2026-08-29) — and
-`PLATFORM_ACCOUNT` names `orcanosdemo`.
+```json
+{ "google":    { "enabled": true, "client_id": "…apps.googleusercontent.com", "secret_encrypted": "<AES-GCM>" },
+  "office365": { "enabled": false, "client_id": "", "secret_encrypted": "<AES-GCM>", "tenant": "common" },
+  "local":     { "enabled": true, "password_policy": { "min_length": 8, … } } }
+```
+
+Seeded 2026-12-12 from the `orcanosdemo` row (Google client id given its missing `.com`). Secrets
+are encrypted with `ENCRYPTION_KEY` (unlike `auth_methods`, which holds them in plain text); only
+`client_id` / `tenant` reach the browser. No row → `GET /api/auth/config` answers 404 and the login
+screen offers nothing. No screen edits it yet — change it through the Management API / SQL editor,
+encrypting a new secret with `encryptSecret`. The `orcanosdemo` `auth_methods` row is untouched and
+still serves QMS.
 
 ## 5. Cost and audit
 

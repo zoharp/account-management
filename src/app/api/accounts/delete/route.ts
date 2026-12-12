@@ -25,7 +25,6 @@
  *  - `users` — global across accounts, one row per person, not per tenant.
  *
  * Refused outright:
- *  - the `PLATFORM_ACCOUNT` — its `auth_methods` row is the console's login screen
  *  - a Supabase project that is the master, or that another account points at
  *  - a tenant another master account also resolves to
  *  - a tenant that does not match the one the server derives for the account,
@@ -35,7 +34,7 @@
 import { requirePlatformStaff } from '@/lib/session';
 import { accountCiFilter, pgDelete, pgGet } from '@/lib/supabase';
 import { logSecurityEvent } from '@/lib/audit';
-import { platformAccount, supabaseUrl } from '@/lib/env';
+import { supabaseUrl } from '@/lib/env';
 import { traceTenantForAccount } from '@/lib/orcanos-url';
 import { deleteSupabaseProject, projectRefFromHost } from '@/lib/provisioning';
 import {
@@ -111,18 +110,6 @@ export async function POST(req: Request) {
       );
     }
     tenant = derived;
-  }
-
-  const platform = lc(platformAccount());
-  if (lc(account?.account_name) === platform || lc(tenant) === platform) {
-    return Response.json(
-      {
-        detail:
-          `'${platformAccount()}' is the platform account — its sign-in methods are this console's ` +
-          'login screen. It cannot be deleted from here.',
-      },
-      { status: 409 },
-    );
   }
 
   if (tenant) {

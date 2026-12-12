@@ -53,7 +53,6 @@ Then the provisioning credentials and the gate:
 SUPABASE_ORG_ACCESS_TOKEN=    # Supabase Dashboard > Account > Access Tokens
 SUPABASE_ORG_ID=
 PLATFORM_EMAIL_DOMAIN=orcanos.com
-PLATFORM_ACCOUNT=orcanos
 ```
 
 Every variable is server-side. Nothing is `NEXT_PUBLIC_`, and nothing here may
@@ -116,11 +115,8 @@ A missing entry gives `Error 400: redirect_uri_mismatch` and no other diagnostic
 Changes take a few minutes to propagate — wait before assuming something else is
 wrong.
 
-⚠️ Register on the client belonging to **`PLATFORM_ACCOUNT`**. That is currently
-`orcanosdemo` (renamed from `demo` on 2026-08-29), not `orcanos`, so the login
-screen serves that account's OAuth clients — settle which account this console
-should authenticate against before registering production URIs. See
-[TESTING.md](TESTING.md).
+⚠️ Register on the Google client named in master `platform_settings` row **`console_auth`**
+(1.18.0) — the console's own sign-in settings, not any tenant's `auth_methods` row.
 
 The authorize call deliberately sends **no `access_type` and no `prompt`**. The
 code is exchanged once for the profile and the refresh token is never used, so

@@ -4,25 +4,25 @@
  * Public and pre-login, like the QMS `GET /auth/config`. The difference is that
  * QMS takes `?account=` from the user (they type their tenant name first); this
  * app is single-tenant by definition — it is the platform's own console — so the
- * account is fixed by PLATFORM_ACCOUNT and never client-supplied.
+ * settings are the console's own `console_auth` row (1.18.0) and never client-supplied.
  *
  * Client secrets are never included; only the public `client_id` and tenant,
  * which the browser needs to build the authorize URL.
  */
 
-import { office365SignInEnabled, orcanosLoginUrl, platformAccount } from '@/lib/env';
-import { getAuthMethodsConfig } from '@/lib/users';
+import { office365SignInEnabled, orcanosLoginUrl } from '@/lib/env';
+import { CONSOLE_ACCOUNT, CONSOLE_AUTH_KEY, getConsoleAuthConfig } from '@/lib/console-auth';
 import type { AuthMethodOption } from '@/lib/types';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const account = platformAccount();
+  const account = CONSOLE_ACCOUNT;
 
   let config;
   try {
-    config = await getAuthMethodsConfig(account);
+    config = await getConsoleAuthConfig();
   } catch (e) {
     return Response.json(
       { detail: `Could not read auth configuration: ${e instanceof Error ? e.message : e}` },
@@ -34,8 +34,8 @@ export async function GET() {
     return Response.json(
       {
         detail:
-          `No auth_methods row for account '${account}'. Add one to the master database, ` +
-          `or point PLATFORM_ACCOUNT at the account that has one.`,
+          `No '${CONSOLE_AUTH_KEY}' row in master platform_settings — the console has no ` +
+          'sign-in methods configured. See SCHEMA.md (console_auth).',
       },
       { status: 404 },
     );

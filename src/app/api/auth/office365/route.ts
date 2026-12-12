@@ -10,8 +10,8 @@
  * finding A-1 first.
  */
 
-import { appOrigin, office365SignInEnabled, platformAccount } from '@/lib/env';
-import { getAuthMethodsConfig } from '@/lib/users';
+import { appOrigin, office365SignInEnabled } from '@/lib/env';
+import { CONSOLE_ACCOUNT, getConsoleAuthConfig } from '@/lib/console-auth';
 import { completeLogin } from '@/lib/login';
 import { logSecurityEvent } from '@/lib/audit';
 
@@ -23,7 +23,7 @@ const TOKEN_URL = (tenant: string) =>
 const USERINFO_URL = 'https://graph.microsoft.com/v1.0/me';
 
 export async function POST(req: Request) {
-  const account = platformAccount();
+  const account = CONSOLE_ACCOUNT;
 
   // Refused before the code is even read, and audited: an attempt arriving here
   // while the method is off is either a stale browser tab or someone probing.
@@ -45,7 +45,7 @@ export async function POST(req: Request) {
   const redirectUri = body.redirect_uri || `${appOrigin(req)}/auth/callback`;
 
   try {
-    const config = await getAuthMethodsConfig(account);
+    const config = await getConsoleAuthConfig();
     if (!config?.office365_enabled) throw new Error('Office 365 auth not enabled for this account');
 
     const tenant = config.office365_tenant || 'common';

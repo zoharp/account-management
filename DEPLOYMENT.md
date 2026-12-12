@@ -26,8 +26,7 @@ Ten variables, **all server-side**. Nothing is `NEXT_PUBLIC_`, and adding a
 | `TRACE_ADMIN_PASSWORD_EU` | for EU accounts | Fly | The **EU** instance's own `ADMIN_PASSWORD`. Deliberately NOT the same secret as `TRACE_ADMIN_PASSWORD`: the two regional databases never travel together, so one password covering both would mean a single leak opens both regions' admin APIs. There is no fallback — a region with a URL but no password of its own is treated as not configured. |
 | `TRACE_API_URL_EU` | for EU accounts (Fly fallback only since 1.13.0 — the Environment screen overrides it; AWS URLs and passwords are entered there, not in Vercel) | Fly | The traceability instance in `fra` that holds `eu` accounts. **While unset, creating an EU account is refused** — its allowlist row would otherwise land in the US SQLite while master recorded the account as EU. `TRACE_API_URL` (below) is the `us` instance. There is no fallback between the two in either direction. |
 | `PLATFORM_EMAIL_DOMAIN` | no | — | Defaults to `orcanos.com`. Half of the staff gate. |
-| `PLATFORM_ACCOUNT` | no | — | Defaults to `orcanos`. The account whose `auth_methods` row drives the login screen — **this must name an account that actually has one.** |
-| `ORCANOS_LOGIN_URL` | no | — | Defaults to `app.orcanos.com/orcanos`. Pre-fills the login screen's **Orcanos URL** box and is the fallback when neither the request nor the platform account's `orcanos_api_url` supplies one. Scheme and `/api/v2/Json` are added by `normalizeOrcanosUrl`. |
+| `ORCANOS_LOGIN_URL` | no | — | Defaults to `app.orcanos.com/orcanos`. Pre-fills the login screen's **Orcanos URL** box and is the fallback when the request supplies none. Scheme and `/api/v2/Json` are added by `normalizeOrcanosUrl`. |
 | `ORCANOS_LOGIN_HOST_ALLOWLIST` | no | — | Defaults to `orcanos.com`, which matches itself and every subdomain (`app.`, `us.`, …) — leave it unset. Comma-separated. This is the whole control against [SECURITY.md §9.2](SECURITY.md) B-1: without it, `QW_Login`'s `Is_admin` is an assertion by a server the caller picked. ⚠️ **`*` disables it** and is a pre-auth takeover of the console; clearing the variable does not, it falls back to the default. |
 | `APP_ORIGIN` | no | — | Absolute origin, used to build the OAuth `redirect_uri`. Leave unset on Vercel; it derives from `VERCEL_URL`, then the request. |
 
@@ -53,15 +52,15 @@ app's behaviour, not by inspecting the variable.
 
 | Variable | Value | Notes |
 |---|---|---|
-| `PLATFORM_ACCOUNT` | `orcanosdemo` | The `auth_methods` row driving the login screen. **Not** the tenant staff sign in against — see below. |
 | `TRACE_API_URL` | `https://traceability-matrix.fly.dev` | Was `http://127.0.0.1:8010`, i.e. a developer's laptop, which Vercel cannot reach. Symptom: a yellow *"Traceability: fetch failed"* banner over an otherwise-correct accounts list. |
 | `TRACE_ADMIN_PASSWORD` | = the Fly app's `ADMIN_PASSWORD` | One shared secret under two names in two clouds. Rotated 2026-08-30 with `fly secrets set`, which restarts the Fly machine and invalidates every issued admin token. |
 | `ORCANOS_LOGIN_URL` | unset → `app.orcanos.com/orcanos` | Pre-fills the login screen's URL box. |
 | `ORCANOS_LOGIN_HOST_ALLOWLIST` | unset → `orcanos.com` | Leave unset. See [SECURITY.md §9.2](SECURITY.md). |
 
-Staff sign in against tenant **`orcanos`**, which is deliberately *not* `PLATFORM_ACCOUNT`
-(`orcanosdemo`). That works only because the sign-in URL is client-supplied (0.2.7). Re-pinning the
-tenant to `PLATFORM_ACCOUNT` would lock every current admin out.
+**`PLATFORM_ACCOUNT` is gone (1.18.0)** — delete it from Vercel; nothing reads it. The login
+screen's settings are master `platform_settings` row `console_auth` (SCHEMA.md §4). Google sign-in
+needs `https://accounts.orcanos.ai/auth/callback` on that row's Google client's authorised redirect
+URIs. Staff sign in against tenant **`orcanos`** (`ORCANOS_LOGIN_URL`).
 
 The first four must be copied **verbatim** from the QMS backend's `.env`. The
 three things shared with QMS are `JWT_SECRET`, `ENCRYPTION_KEY` and the master
@@ -72,14 +71,7 @@ Vercel environment change takes effect on the next cold start with no stale
 constants. A missing variable fails with a message naming the variable, not with
 `undefined` three layers down.
 
-> **`PLATFORM_ACCOUNT` gotcha.** The `.env.example` default is `orcanos`, but the
-> value this console runs on is **`orcanosdemo`** — that account has the
-> `auth_methods` row, and it is what `.env.local` now carries. It was renamed
-> from `demo` on 2026-08-29 (CLAUDE.md → *Current state*), so **a Vercel
-> environment still set to `demo` is now pointing at an account that does not
-> exist.** With the wrong value, `GET /api/auth/config` answers 404 and the login
-> screen offers no sign-in methods at all. The 404 body says exactly which
-> account it looked for.
+> **`PLATFORM_ACCOUNT` gotcha** — obsolete since 1.18.0: the variable is no longer read.
 
 ## 2. Local development
 

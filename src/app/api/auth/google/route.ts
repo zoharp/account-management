@@ -2,16 +2,16 @@
  * POST /api/auth/google — exchange a Google authorization code for a session.
  *
  * Ports `handle_google_oauth` (backend/oauth_handlers.py) + `POST /auth/google`
- * (backend/api.py). The client_id and client_secret come from the platform
- * account's `auth_methods` row, exactly as they do in QMS, so the same Google
- * OAuth app serves both — only the redirect_uri differs, and that origin has to
- * be added to the Google client's authorised redirect URIs (see README).
+ * (backend/api.py). The client_id and client_secret come from the console's own
+ * master `platform_settings` row `console_auth` (1.18.0, `lib/console-auth.ts`) —
+ * not from any tenant's `auth_methods` row. The redirect URI
+ * `<origin>/auth/callback` must be on that Google client's authorised redirect URIs.
  *
  * The gate and the no-auto-provisioning rule live in `completeLogin`.
  */
 
-import { appOrigin, platformAccount } from '@/lib/env';
-import { getAuthMethodsConfig } from '@/lib/users';
+import { appOrigin } from '@/lib/env';
+import { CONSOLE_ACCOUNT, getConsoleAuthConfig } from '@/lib/console-auth';
 import { completeLogin } from '@/lib/login';
 import { logSecurityEvent } from '@/lib/audit';
 
@@ -22,7 +22,7 @@ const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const GOOGLE_USERINFO_URL = 'https://openidconnect.googleapis.com/v1/userinfo';
 
 export async function POST(req: Request) {
-  const account = platformAccount();
+  const account = CONSOLE_ACCOUNT;
   const body = (await req.json().catch(() => ({}))) as { code?: string; redirect_uri?: string };
   if (!body.code) return Response.json({ detail: 'Missing: code' }, { status: 400 });
 
@@ -30,8 +30,8 @@ export async function POST(req: Request) {
   const redirectUri = body.redirect_uri || `${appOrigin(req)}/auth/callback`;
 
   try {
-    const config = await getAuthMethodsConfig(account);
-    if (!config?.google_enabled) throw new Error('Google auth not enabled for this account');
+    const config = await getConsoleAuthConfig();
+    if (!config?.google_enabled) throw new Error('Google sign-in is not enabled for the console');
 
     const tokenRes = await fetch(GOOGLE_TOKEN_URL, {
       method: 'POST',

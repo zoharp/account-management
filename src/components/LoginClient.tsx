@@ -10,7 +10,7 @@ import OrcanosLogo from './OrcanosLogo';
  *
  * QMS asks the user which tenant they belong to before offering sign-in
  * methods. This console has exactly one tenant — the platform's own — so the
- * account comes from PLATFORM_ACCOUNT on the server and the user goes straight
+ * sign-in settings are the console's own `console_auth` row on the server and the user goes straight
  * to method selection.
  *
  * Kept from the original: the CSPRNG `state` parameter stashed in

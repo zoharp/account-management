@@ -7,28 +7,6 @@
 import { accountCiFilter, pgGet, pgPatch, pgPost } from './supabase';
 import type { PlatformUser } from './types';
 
-export interface AuthMethodsConfig {
-  account_name: string;
-  google_enabled: boolean;
-  google_client_id: string | null;
-  google_secret: string | null;
-  office365_enabled: boolean;
-  office365_client_id: string | null;
-  office365_secret: string | null;
-  office365_tenant: string | null;
-  local_enabled: boolean;
-  password_policy: Record<string, unknown> | null;
-}
-
-export async function getAuthMethodsConfig(
-  accountName: string,
-): Promise<AuthMethodsConfig | null> {
-  const rows = await pgGet<AuthMethodsConfig[]>(
-    `auth_methods?account_name=${accountCiFilter(accountName)}&select=*`,
-  );
-  return rows[0] ?? null;
-}
-
 /**
  * Full row including `password_hash` — for local login only. Never returned to a client.
  *

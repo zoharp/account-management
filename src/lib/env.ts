@@ -38,8 +38,6 @@ export const projectRegion = () => process.env.SUPABASE_PROJECT_REGION || 'us-ea
 /** Only `@{domain}` users with role='admin' may use this app. */
 export const platformEmailDomain = () => process.env.PLATFORM_EMAIL_DOMAIN || 'orcanos.com';
 
-/** The account whose `auth_methods` row drives the login screen. */
-export const platformAccount = () => process.env.PLATFORM_ACCOUNT || 'orcanos';
 
 /**
  * What the login screen's **Orcanos URL** field is pre-filled with, and the
