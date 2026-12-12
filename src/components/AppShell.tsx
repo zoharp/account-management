@@ -27,7 +27,7 @@ export default function AppShell({
   access = 'admin',
 }: {
   children: React.ReactNode;
-  active: 'accounts' | 'staff' | 'credits' | 'environment' | 'presentations' | 'website' | 'usage' | 'notices' | 'audit' | 'disaster-recovery' | 'iso27001' | 'handbook';
+  active: 'accounts' | 'staff' | 'credits' | 'environment' | 'presentations' | 'website' | 'usage' | 'security' | 'notices' | 'audit' | 'disaster-recovery' | 'iso27001' | 'handbook';
   userEmail: string;
   /** From `appVersion()`, read server-side — see `lib/version.ts`. */
   version: string;
@@ -169,6 +169,12 @@ export default function AppShell({
             className={`app-nav-item ${active === 'usage' ? 'app-nav-item--active' : ''}`}
           >
             Usage
+          </Link>
+          <Link
+            href="/security"
+            className={`app-nav-item ${active === 'security' ? 'app-nav-item--active' : ''}`}
+          >
+            Security
           </Link>
           <Link
             href="/notices"

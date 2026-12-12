@@ -1160,6 +1160,15 @@ export async function getUsageStats(
 }
 
 /**
+ * Every security control on one regional instance and how close each account is to it —
+ * traceability-matrix `GET /api/admin/security/controls` (security_controls.py, 2026-12-12).
+ * Counters live in that server's memory: a restart starts them again, each machine counts its own.
+ */
+export async function getSecurityControls(region: DataRegion): Promise<Record<string, unknown>> {
+  return call(region, '/api/admin/security/controls');
+}
+
+/**
  * Marketing-site visits on one regional instance — traceability-matrix `GET /api/admin/site/stats`
  * (landing_analytics.py, 2026-11-29). No cookies on the site side: a view is one page load, a
  * visitor a salted IP hash. Every page on that server is listed, opened or not.

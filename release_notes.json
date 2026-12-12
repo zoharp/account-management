@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.18.0",
+    "date": "2026-12-12",
+    "changes": [
+      "🔧 The console's sign-in settings (Google, Microsoft, email) are now its own, kept in the platform settings, instead of being borrowed from a customer account. Google sign-in's client id was corrected on the way.",
+      "✨ New Security page: every protection of the Traceability app in one list — request rate limits per address and per signed-in person, sign-in throttles, admin-console lockout, Supplier Portal locks, upload size caps, invitation and AI credit quotas, alerts and the freeze watchdog — with the number in force now, its window, what happens at the limit and where it is set.",
+      "✨ Security page shows which accounts came near (70 % or more) or hit a limit, how close (bar per limit, click an account for every limit and details), the busiest client addresses, and the whole-server load (requests at once, refused calls, errors, event-loop delay). Refreshes every 30 seconds, per region."
+    ]
+  },
+  {
     "version": "1.17.2",
     "date": "2026-12-12",
     "changes": [
