@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.17.2",
+    "date": "2026-12-12",
+    "changes": [
+      "🐛 Sign in with Google: an email is matched regardless of upper/lower case, so a registered person is no longer turned away because Google spells their address differently.",
+      "🐛 Sign in with Google keeps the access you got at your last Orcanos sign-in. Before, an Orcanos administrator who signed in with Google could drop to their Staff-screen permissions, or be refused."
+    ]
+  },
+  {
     "version": "1.17.1",
     "date": "2026-12-11",
     "changes": [

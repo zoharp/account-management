@@ -29,14 +29,23 @@ export async function getAuthMethodsConfig(
   return rows[0] ?? null;
 }
 
-/** Full row including `password_hash` — for local login only. Never returned to a client. */
+/**
+ * Full row including `password_hash` — for local login only. Never returned to a client.
+ *
+ * Case-insensitive (1.17.2): Google / Microsoft return the address in whatever case the
+ * identity provider holds, while the row was typed by an admin. An exact `eq.` match turned
+ * `Zohar@orcanos.com` vs `zohar@orcanos.com` into `no_such_user` for a registered person.
+ * `ilike` treats `_` and `%` as wildcards, so the exact match is re-checked in code.
+ */
 export async function findUserByEmail(
   email: string,
 ): Promise<(PlatformUser & { password_hash?: string | null }) | null> {
+  const wanted = email.trim().toLowerCase();
+  if (!wanted) return null;
   const rows = await pgGet<Array<PlatformUser & { password_hash?: string | null }>>(
-    `users?email=eq.${encodeURIComponent(email)}&select=*`,
+    `users?email=ilike.${encodeURIComponent(wanted)}&select=*&limit=50`,
   );
-  return rows[0] ?? null;
+  return rows.find((r) => (r.email ?? '').trim().toLowerCase() === wanted) ?? null;
 }
 
 /**

@@ -9,7 +9,7 @@
 import { platformEmailDomain } from './env';
 import { findUserByEmail, touchUser } from './users';
 import { consoleAccessOf, createSessionToken, isStaffListed, setSessionCookie } from './session';
-import { setOrcanosAdmin } from './console-access';
+import { getStoredAccess, setOrcanosAdmin } from './console-access';
 import { logSecurityEvent } from './audit';
 
 export async function completeLogin(
@@ -52,7 +52,17 @@ export async function completeLogin(
   // On the staff list, then: Orcanos admin → everything; else the Staff screen's ticks (1.15.0).
   let access: Awaited<ReturnType<typeof consoleAccessOf>> = null;
   if (await isStaffListed(existing)) {
-    await setOrcanosAdmin(existing.id, orcanosAdmin ?? existing.role === 'admin');
+    if (orcanosAdmin !== undefined) {
+      // Orcanos sign-in: record what QW_Login said.
+      await setOrcanosAdmin(existing.id, orcanosAdmin);
+    } else {
+      // Google / Office 365 (1.17.2): no Orcanos answer. Keep the one recorded at the person's
+      // last Orcanos sign-in — overwriting it with `role === 'admin'` cut an Orcanos admin
+      // added as role='user' (1.15.0 staff) down to their ticks, or out entirely. Only when
+      // nothing was ever recorded does `role` stand in, as it did before 1.15.0.
+      const stored = await getStoredAccess(existing.id);
+      if (stored && !stored.orcanosAdminAt) await setOrcanosAdmin(existing.id, existing.role === 'admin');
+    }
     access = await consoleAccessOf(existing);
   }
   if (!access) {
