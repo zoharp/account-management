@@ -10,7 +10,7 @@
  * which the browser needs to build the authorize URL.
  */
 
-import { office365SignInEnabled, orcanosLoginUrl } from '@/lib/env';
+import { office365SignInEnabled, orcanosLoginUrl, platformEmailDomain } from '@/lib/env';
 import { CONSOLE_ACCOUNT, CONSOLE_AUTH_KEY, getConsoleAuthConfig } from '@/lib/console-auth';
 import type { AuthMethodOption } from '@/lib/types';
 
@@ -43,7 +43,11 @@ export async function GET() {
 
   const methods: AuthMethodOption[] = [];
   if (config.google_enabled) {
-    methods.push({ type: 'google', client_id: config.google_client_id ?? undefined });
+    methods.push({
+      type: 'google',
+      client_id: config.google_client_id ?? undefined,
+      hosted_domain: platformEmailDomain(),
+    });
   }
   // `office365_enabled` in the master DB is no longer sufficient — the method is
   // off in code (`lib/env.ts`, finding A-1). Both have to be true for the button

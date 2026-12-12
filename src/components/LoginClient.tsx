@@ -17,7 +17,7 @@ import OrcanosLogo from './OrcanosLogo';
  * sessionStorage and verified on return. Without it the callback would accept
  * an authorization code from anywhere, which is the classic OAuth CSRF.
  */
-export default function LoginClient() {
+export default function LoginClient({ version }: { version: string }) {
   const router = useRouter();
   const [methods, setMethods] = useState<AuthMethodOption[]>([]);
   const [loading, setLoading] = useState(true);
@@ -82,6 +82,9 @@ export default function LoginClient() {
 
     if (method.type === 'google') {
       params.set('scope', 'openid email profile');
+      // Google shows only accounts of the Orcanos Workspace domain. A UX hint only — anyone can
+      // edit the URL; the server checks the `hd` claim (api/auth/google).
+      if (method.hosted_domain) params.set('hd', method.hosted_domain);
       // No `access_type=offline` and no `prompt`: the code is exchanged once for
       // the profile and the refresh token is never used, so asking for offline
       // access only forces Google's consent screen on every sign-in. Without
@@ -237,6 +240,7 @@ export default function LoginClient() {
             )}
           </form>
         )}
+        <p className="login-version">v{version}</p>
       </div>
     </div>
   );

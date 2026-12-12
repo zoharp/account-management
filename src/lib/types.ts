@@ -257,6 +257,8 @@ export interface AuthMethodOption {
   type: 'google' | 'office365' | 'local';
   client_id?: string;
   tenant?: string;
+  /** Google `hd` — only accounts of this Workspace domain are offered (1.18.0). */
+  hosted_domain?: string;
   password_policy?: Record<string, unknown>;
 }
 

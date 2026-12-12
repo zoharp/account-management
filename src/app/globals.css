@@ -2411,3 +2411,11 @@ a.btn-sm {
   font-size: 11px;
   color: var(--text-muted);
 }
+
+/* 1.18.0 — app version under the sign-in card's content */
+.login-version {
+  margin: 16px 0 0;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-muted);
+}

@@ -10,7 +10,7 @@
  * The gate and the no-auto-provisioning rule live in `completeLogin`.
  */
 
-import { appOrigin } from '@/lib/env';
+import { appOrigin, platformEmailDomain } from '@/lib/env';
 import { CONSOLE_ACCOUNT, getConsoleAuthConfig } from '@/lib/console-auth';
 import { completeLogin } from '@/lib/login';
 import { logSecurityEvent } from '@/lib/audit';
@@ -59,6 +59,8 @@ export async function POST(req: Request) {
       email: string;
       email_verified?: boolean;
       name?: string;
+      /** Hosted domain — present only for a Google Workspace account. */
+      hd?: string;
     };
 
     // The whole platform gate rests on the email domain, so the email has to be
@@ -68,6 +70,15 @@ export async function POST(req: Request) {
     // an assertion the attacker writes.
     if (profile.email_verified !== true) {
       throw new Error('Google has not verified this email address.');
+    }
+
+    // Only an account managed by the Orcanos Google Workspace (1.18.0). `hd` is set by Google for
+    // Workspace accounts only, so a consumer Google account registered on an @orcanos.com address
+    // (possible for any address someone can receive mail at) is refused here, before the email
+    // check in `completeLogin` — which stays as the second layer.
+    const domain = platformEmailDomain().toLowerCase();
+    if ((profile.hd ?? '').toLowerCase() !== domain) {
+      throw new Error(`Only @${domain} Google Workspace accounts can sign in.`);
     }
 
     return await completeLogin(profile.email, profile.name || profile.email, 'google', account);
