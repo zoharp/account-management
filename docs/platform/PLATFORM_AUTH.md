@@ -19,7 +19,7 @@ Referenced from
 | 2 | `Orcanos QMS` | `auth_methods` (Google / Office 365 / local bcrypt), plus a legacy Supabase-Auth path | HS256 JWT, 24h, `iss: "orcanos-qms"` | `localStorage` |
 | 3 | `quiz-management` | Supabase Auth (`signInWithPassword`, `signUp`, `resetPasswordForEmail`) | Supabase session | Supabase JS client |
 | 4 | `traceability-matrix` | Orcanos `qw_login`, proxied | server-side session row + CSRF token | `session_id` httpOnly cookie + readable `csrf_token` cookie |
-| 5 | `account-management` | `auth_methods` (Google / Office 365 / local) — **the same rows as #2** | **the same JWT as #2** | `session_token` httpOnly cookie |
+| 5 | `account-management` | Orcanos `QW_Login` + Google; settings in master `platform_settings.console_auth` (1.18.0 — before, #2's `auth_methods` row for `orcanosdemo`) | **the same JWT as #2** | `session_token` httpOnly cookie |
 
 Two of these are genuinely the same system (#2 and #5). The other three are
 independent.
@@ -146,12 +146,11 @@ The remaining items below are still open.
 5. **Does the shared audit trail extend?** `security_audit_log` is currently
    written by #2 and #5 only. It is the natural place for #1, #3 and #4 to write
    too, and doing so is cheap.
-6. **What happens to `PLATFORM_ACCOUNT`?** #5 reads its login configuration from
-   exactly one account's `auth_methods` row. Today that must be `orcanosdemo`
-   (`demo` until the 2026-08-29 rename), which is still an accident of which row
-   exists rather than a decision — the rename aligned the *name* with the
-   Orcanos tenant, it did not decide which account the console should
-   authenticate against.
+6. ~~**What happens to `PLATFORM_ACCOUNT`?**~~ **Decided 2026-12-12 (1.18.0):** the console is the
+   platform, not a tenant. Its login settings moved from `orcanosdemo`'s `auth_methods` row to master
+   `platform_settings.console_auth` (secrets AES-GCM); `PLATFORM_ACCOUNT` is gone. Google sign-in uses
+   the shared *Zorgolite AI* client (project OrcanosQMSAI) with
+   `https://accounts.orcanos.ai/auth/callback` registered, and resolves the person by `users.email`.
 
 ## 6. If nothing else is carried forward
 

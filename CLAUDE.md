@@ -45,7 +45,7 @@ everything that writes is not.** Full record in [TESTING.md](TESTING.md).
 
 | | |
 |---|---|
-| ✅ Verified | Dev server on :3100, `GET /api/auth/config`, **Google sign-in** |
+| ✅ Verified | Dev server on :3100, `GET /api/auth/config`, **Google sign-in — locally on 1.18.0, 2026-12-12** (settings from `platform_settings.console_auth`); ⬜ production after deploy |
 | ✅ **Verified 2026-08-30 — Orcanos sign-in, end to end at last.** `login_succeeded` at `01:43:32Z`, `method: "orcanos"`, for `zoharp@orcanos.com`. The whole gate ran: `QW_Login`, `Is_admin`, the tenant check, `linkOrcanosAccount()` (that row's `orcanos_account` is now `orcanos`) and `completeLogin()`. Two things had to be fixed first — see *Why it had never worked* below. |
 | ✅ Verified 2026-08-30 | **Module licences against the live traceability instance** — `TRACE_API_URL` now points at Fly, not localhost. |
 | ✅ Applied 2026-08-29 | **All three migrations are now in master**, via the Supabase Management API (`database/query`) rather than the SQL editor — same effect: `sql/002_orcanos_identity.sql`, `Orcanos QMS/design/sql/009_security_audit_log.sql`, `sql/001_account_provisioning.sql` |

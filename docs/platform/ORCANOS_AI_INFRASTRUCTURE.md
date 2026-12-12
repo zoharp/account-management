@@ -1056,8 +1056,9 @@ All four converge on the same tail, which issues the **same HS256 JWT**. The
 
 ### 7.2 Google sign-in, specifically
 
-1. The app calls `GET /api/auth/config` (public) to find out which methods this account has
-   enabled — this reads the `auth_methods` table.
+1. The app calls `GET /api/auth/config` (public) to find out which methods are enabled — Ask Paul
+   reads the account's `auth_methods` row; Account Management reads its own master
+   `platform_settings.console_auth` row (since 1.18.0).
 2. The user clicks *Sign in with Google*. The app generates a random `state`, stores it, and
    redirects to Google.
 3. Google returns to our **redirect URI** with a `code`.
@@ -1066,8 +1067,9 @@ All four converge on the same tail, which issues the **same HS256 JWT**. The
 
 Two things to know:
 
-* **The redirect URI must be registered on the OAuth client of the account named by
-  `PLATFORM_ACCOUNT`.** In Account Management that is `https://accounts.orcanos.ai/auth/callback`.
+* **The redirect URI must be registered on the Google OAuth client.** Both apps use the
+  *Zorgolite AI* client in Google Cloud project OrcanosQMSAI. Account Management's is
+  `https://accounts.orcanos.ai/auth/callback` (registered 2026-12-12).
 * **The `state` check is a hard failure in Account Management.** Ask Paul used to skip it
   when no local state existed, for compatibility with an old path. There is no old path in
   Account Management, so skipping would only create a CSRF hole.

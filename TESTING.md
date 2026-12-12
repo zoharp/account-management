@@ -53,7 +53,8 @@ saving a credential, provisioning, billing and delete remain untested.
 | Dev server boots on port 3100 | Ready in ~1.5s |
 | `GET /login` | 200 |
 | `GET /` unauthenticated | 307 redirect |
-| `GET /api/auth/config` | 200, returns Google + local for `PLATFORM_ACCOUNT=demo` — **that account is now named `orcanosdemo`; re-run after the 2026-08-29 rename** |
+| `GET /api/auth/config` | ✅ 2026-12-12 (1.18.0, `next start`): 200, `account_name: account-management`, Google (client id with `.com`) + local, read from `platform_settings.console_auth` |
+| **Google sign-in, local** | ✅ 2026-12-12 16:29Z: `login_succeeded`, `method: google`, account `account-management`, `zoharp@orcanos.com`, access `admin` — after `https://accounts.orcanos.ai/auth/callback` was added to the Google client (it already had `localhost:3100`). ⬜ Not yet on production; ⬜ Orcanos sign-in not yet re-run on the 1.18.0 code |
 | `GET /api/accounts` unauthenticated | **404**, not 403 — the gate behaves |
 
 **Verified — data preconditions:**
@@ -62,6 +63,7 @@ saving a credential, provisioning, billing and delete remain untested.
   As of 2026-08-29 it also has `orcanos_user_name='rami.azulay'` set (test data
   — a real Orcanos identity on the `orcanosdemo` tenant, borrowed for this test,
   not actually zoharp's own Orcanos username).
+- *(Historical — since 1.18.0 the console reads `platform_settings.console_auth`, not `auth_methods`.)*
 - Two `auth_methods` rows exist, for accounts `orcanosdemo` and `orca60`.
   `PLATFORM_ACCOUNT` must be **`orcanosdemo`**, not the `.env.example` default of
   `orcanos`. (Both rows were renamed on 2026-08-29 with their accounts — see
@@ -97,7 +99,7 @@ Treat §1 as the honest status. Update it when items move.
 ## 2. Prerequisites
 
 - `.env.local` filled in — see [DEPLOYMENT.md §1](DEPLOYMENT.md#1-environment).
-  `PLATFORM_ACCOUNT` must name an account that has an `auth_methods` row.
+  Master `platform_settings` must hold the `console_auth` row (1.18.0); `PLATFORM_ACCOUNT` is no longer read.
 - `sql/001_account_provisioning.sql` applied to the master Supabase, for §6 only.
 - `sql/002_orcanos_identity.sql` applied, and at least one `users` row given an
   `orcanos_user_name` by hand, for local sign-in to have a subject.
@@ -127,7 +129,12 @@ defence — all master-DB access uses the service key, so there is no RLS behind
    database and reload → access is refused immediately, without signing out.
    This proves `role` is read from the DB, not from the JWT.
 7. `/accounts` signed out redirects to `/login`; sign out returns to `/login`.
-8. **Staff page (1.9.0)** — ✅ verified 2026-10-23 against live master, locally (dev server, minted
+8. **Google sign-in (1.17.2 / 1.18.0)** — (a) a staff row whose email differs only in case from the
+   Google address → signs in; (b) an Orcanos admin added with `role='user'` signs in with Orcanos, then
+   with Google → still full access (`access: admin`), and `console_admin:<id>` keeps `orcanos_admin: true`;
+   (c) a Google account not on the Staff list → `login_failed` `no_such_user`, no row created;
+   (d) delete the `console_auth` row on a copy → `GET /api/auth/config` 404, login screen offers nothing.
+9. **Staff page (1.9.0)** — ✅ verified 2026-10-23 against live master, locally (dev server, minted
    session): `GET /api/staff` signed out → 404; non-staff email → 400; a username already on another row
    → 409; add → change username → remove (row demoted to `role='user'`, not deleted); removing yourself →
    400; an id off the staff domain → 404. Test row deleted afterwards. ⬜ Still to do on production: add

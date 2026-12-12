@@ -205,6 +205,8 @@ oversight — do not "restore parity" by undoing them:
 
 | Change | Reason |
 |---|---|
+| **The console's OAuth secrets are encrypted (1.18.0).** | QMS's `auth_methods` stores client secrets in plain text. The console's own `platform_settings.console_auth` holds them AES-256-GCM under `ENCRYPTION_KEY`; only client ids reach the browser. |
+| **Google keeps the Orcanos admin answer (1.17.2).** | A Google/O365 sign-in no longer rewrites `console_admin:<id>`; full access recorded at the last Orcanos sign-in carries over until the next one. The Staff screen's *Remove* stays the instant kill switch. |
 | **OAuth does not auto-create users.** | QMS writes a `users` row for any identity completing OAuth, defaulting to `role='user'`. Harmless there; here it lets any holder of a Google account in the org appear in the platform's user table. Staff are added deliberately by an existing admin. |
 | **The OAuth `state` check is a hard failure.** | QMS skipped it when no local state existed, for compatibility with its legacy Supabase path. There is no legacy path here, so skipping would only buy a CSRF hole. |
 | **The legacy Supabase-Auth login path is not ported.** | A second accepted token format in a control plane widens the attack surface for no benefit. A staff member holding only a legacy token signs in again. |

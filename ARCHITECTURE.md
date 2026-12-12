@@ -62,7 +62,8 @@ The client/server split already bit once. `normalizeOrcanosUrl` lives alone in
 | `lib/session.ts` | HS256 JWT, httpOnly cookie, `requirePlatformStaff()`. | `backend/sessions.py`, `backend/auth.py` |
 | `lib/login.ts` | The shared tail of every sign-in. Separate file because a `route.ts` may only export HTTP handlers. | — |
 | `lib/supabase.ts` | `pgGet/pgPost/pgPatch/pgDelete/pgRpc` over PostgREST with plain `fetch`, plus `accountCiFilter()`. | `backend/api.py` request style, `account_ci_filter()` |
-| `lib/users.ts` | `users` and `auth_methods` lookups. | `backend/auth.py` |
+| `lib/users.ts` | `users` lookups (email case-insensitive since 1.17.2). |
+| `lib/console-auth.ts` | The console's own sign-in settings — master `platform_settings.console_auth` (1.18.0), secrets decrypted server-side. | `backend/auth.py` |
 | `lib/connections.ts` | Vector DB and SQL Server connection tests. | `backend/connections.py` |
 | `lib/orcanos.ts` | `QW_Login` — both the "Test API" credential check (`orcanosTestLogin`) and the sign-in identity check (`qwLoginIdentity`) — plus the SSRF guard. **Server only.** | `backend/api.py` |
 | `lib/orcanos-url.ts` | URL normalisation. **Client-safe.** | `_normalize_orcanos_url` |
@@ -81,7 +82,7 @@ Pages:
 | Path | What it is |
 |---|---|
 | `/` | Redirects by session — `/accounts` or `/login`. |
-| `/login` | Sign-in. Offers whatever `auth_methods` enables for `PLATFORM_ACCOUNT`. |
+| `/login` | Sign-in. Offers whatever master `platform_settings.console_auth` enables (1.18.0). |
 | `/auth/callback` | OAuth landing; exchanges the code, then redirects. |
 | `/accounts` | The account list, detail modal, billing modal, create modal. |
 | `/audit` | The shared security audit trail. |
@@ -112,22 +113,23 @@ id.
 
 ```
 /login ──▶ GET /api/auth/config
-              reads auth_methods for PLATFORM_ACCOUNT
+              reads platform_settings.console_auth (1.18.0)
               returns enabled methods + public client_id only
    │
    ├── local ──▶ POST /api/auth/local/login    QW_Login against user.orcanos_user_name
    │              1. findUserByEmail — must exist AND have orcanos_user_name set
    │              2. qwLoginIdentity(apiUrl, orcanos_user_name, password)
-   │              3. identity.virtualDir === PLATFORM_ACCOUNT   ← pinned, never client-supplied
+   │              3. identity.virtualDir === tenant of the sign-in URL (host allowlisted)
    │              4. identity.isAdmin === true
    │              5. user.orcanos_account matches (or is set, on first success)
    └── OAuth ──▶ provider authorize ──▶ /auth/callback
                     ──▶ POST /api/auth/{google|office365}
-                        exchanges code (client secret from auth_methods)
+                        exchanges code (client secret from console_auth, AES-GCM)
    │
    ▼
 completeLogin()   lib/login.ts
-   1. findUserByEmail  — must already exist; no auto-provisioning
+   1. findUserByEmail  — must already exist; no auto-provisioning; case-insensitive
+      (Google/O365 keep the Orcanos Is_admin answer from the last Orcanos sign-in)
    2. isPlatformStaff  — role='admin' AND @PLATFORM_EMAIL_DOMAIN
    3. createSessionToken + setSessionCookie
    4. logSecurityEvent('login_succeeded')
