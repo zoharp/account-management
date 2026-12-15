@@ -6,7 +6,7 @@
  * `api/iso27001/runs`; this route never runs the `compliance-audit` skill.
  */
 
-import { requirePlatformStaff } from '@/lib/session';
+import { requireAccess } from '@/lib/session';
 import { pgGet } from '@/lib/supabase';
 import { DEFAULT_ISO27001_SYSTEM } from '@/lib/iso27001-systems';
 import { latestRun, sortByControlId } from '@/lib/iso27001';
@@ -16,7 +16,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: Request) {
-  const { error } = await requirePlatformStaff();
+  const { error } = await requireAccess('view');
   if (error) return error;
 
   const url = new URL(req.url);

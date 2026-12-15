@@ -4,7 +4,7 @@ Read this before changing anything here. **This file is the source of truth** fo
 how to work in this repo; the other docs go deeper on one topic each.
 
 ### Current versions (update after every bump)
-- **App:** `1.18.0`
+- **App:** `1.19.0`
 
 Release history is **not** kept in this file — it is
 [`docs/changelog/CHANGELOG-v1.md`](docs/changelog/CHANGELOG-v1.md) (long form; v0.x in `CHANGELOG-v0.md`) and
@@ -250,7 +250,7 @@ src/
 ├── app/
 │   ├── page.tsx                     ◀── redirect by session
 │   ├── login/, auth/callback/       ◀── sign-in + OAuth landing
-│   ├── accounts/, audit/            ◀── the two sections
+│   ├── accounts/, audit/            ◀── the two sections (+ usage/, security/ … admin pages)
 │   └── api/
 │       ├── auth/…                   ◀── config, google, office365, local/login, me, logout
 │       ├── accounts/…               ◀── list, create, [id], usage-logs, test-connection(s)
@@ -382,8 +382,9 @@ Ask Paul (`lib/console-access-key.ts`); nothing ticked = refused. There is **no 
 - **New staff get `role='user'`** — `role='admin'` makes a QMS platform admin; never set it for a PS person.
 - `api/auth/local/login` **no longer refuses a non-Orcanos-admin**; `completeLogin` decides. Google/O365
   record `role='admin'` as their "Orcanos admin" answer.
-- Account routes use **`requireAccess(level)`** (404 none / 403 too low); everything else
-  `requirePlatformStaff()` = full access. A **new account route must pick a level** (table: CHANGELOG-v1.md
+- Account routes use **`requireAccess(level)`** (404 none / 403 too low). **Since 1.19.0 every screen but
+  Staff / Credits / Environment opens at View** — `SCREEN_ACCESS` (`lib/console-access-key.ts`) drives the nav and
+  `requireConsolePage()`; a new screen gets an entry there, its reads `requireAccess('view')`, writes `'change'`. A **new account route must pick a level** (table: CHANGELOG-v1.md
   1.15.0). Provisioning (billable) = Ask Paul; delete/move = full only.
 - The gate is the routes; the UI (`AccessContext`, `useCan`) only hides what would refuse.
 - ⚠️ Dropping the `Is_admin` refusal widens who can *attempt* a sign-in to any listed row's Orcanos user,
@@ -724,6 +725,16 @@ shared `localStorage` choice). Stored in master `platform_settings` as `account_
 tenant, **no row = Customer** (nothing was seeded). Keyed on the tenant via `kindKeyOf`
 (`lib/account-kind-key.ts`), the same tenant string Usage uses — don't key it on the master uuid, most rows
 have none. A tenant rename orphans the label (no FK). It gates nothing. Details: SCHEMA.md §10.
+
+## Security (1.18.0, 2026-12-12)
+
+Nav **Security** (`/security`, any staff since 1.19.0) — `components/SecurityClient.tsx`, proxy `app/api/security/route.ts`
+→ `lib/trace.ts` `getSecurityControls` → traceability `GET /api/admin/security/controls` (`security_controls.py`).
+Shows every Traceability control (rate limits per address / session / anonymous, sign-in throttles, admin lockout,
+Supplier Portal locks, upload caps, invitation + AI credit quotas, alerts, watchdog) with the number in force, accounts
+near (≥ 70 %) or at a limit (click = every limit), whole-server gauges, client addresses; 30 s refresh, per region.
+Read-only, no audit entry. A 501 = the region runs an older trace build. Counters are in the trace server's memory
+(0 after a restart, per machine). Not seen in a browser yet; needs both deploys. Trace trap Note #153.
 
 ## Presentations (1.10.0)
 

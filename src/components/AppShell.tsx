@@ -6,7 +6,31 @@ import Link from 'next/link';
 import OrcanosLogo from './OrcanosLogo';
 import ReleaseNotesModal from './ReleaseNotesModal';
 import { TRACE_DB_LABELS, type TraceEnvSummary } from '@/lib/trace-env-key';
-import { ACCESS_LABELS, type ConsoleAccess } from '@/lib/console-access-key';
+import {
+  ACCESS_LABELS,
+  SCREEN_ACCESS,
+  can,
+  type ConsoleAccess,
+  type ConsoleScreen,
+} from '@/lib/console-access-key';
+import { AccessProvider } from './AccessContext';
+
+/** Nav order. Who sees an item: `SCREEN_ACCESS` (1.19.0). */
+const NAV: readonly [ConsoleScreen, string, string][] = [
+  ['accounts', '/accounts', 'Accounts'],
+  ['staff', '/staff', 'Staff'],
+  ['credits', '/credits', 'Credits'],
+  ['environment', '/environment', 'Environment'],
+  ['presentations', '/presentations', 'Presentations'],
+  ['website', '/website', 'Website'],
+  ['usage', '/usage', 'Usage'],
+  ['security', '/security', 'Security'],
+  ['notices', '/notices', 'Notices'],
+  ['audit', '/audit', 'Audit log'],
+  ['disaster-recovery', '/disaster-recovery', 'Disaster recovery'],
+  ['iso27001', '/iso27001', 'ISO 27001 audit'],
+  ['handbook', '/handbook', 'Handbook'],
+];
 
 /**
  * The standing chrome. In QMS the Accounts panel was a modal launched from the
@@ -24,18 +48,18 @@ export default function AppShell({
   active,
   userEmail,
   version,
-  access = 'admin',
+  access,
 }: {
   children: React.ReactNode;
-  active: 'accounts' | 'staff' | 'credits' | 'environment' | 'presentations' | 'website' | 'usage' | 'security' | 'notices' | 'audit' | 'disaster-recovery' | 'iso27001' | 'handbook';
+  active: ConsoleScreen;
   userEmail: string;
   /** From `appVersion()`, read server-side — see `lib/version.ts`. */
   version: string;
   /**
-   * 1.15.0 — the caller's console access. Every page but Accounts is admin-only and leaves this
-   * at the default; anyone below Admin gets the Accounts item alone (the routes enforce it too).
+   * The caller's console access. Decides which nav items show (`SCREEN_ACCESS`) and is handed to
+   * the page through `AccessProvider`, so `useCan('change')` hides buttons a route would refuse.
    */
-  access?: ConsoleAccess;
+  access: ConsoleAccess;
 }) {
   const isAdmin = access === 'admin';
   const router = useRouter();
@@ -127,86 +151,15 @@ export default function AppShell({
         </div>
 
         <nav className="app-nav">
-          <Link
-            href="/accounts"
-            className={`app-nav-item ${active === 'accounts' ? 'app-nav-item--active' : ''}`}
-          >
-            Accounts
-          </Link>
-          {isAdmin && (<>
-          <Link
-            href="/staff"
-            className={`app-nav-item ${active === 'staff' ? 'app-nav-item--active' : ''}`}
-          >
-            Staff
-          </Link>
-          <Link
-            href="/credits"
-            className={`app-nav-item ${active === 'credits' ? 'app-nav-item--active' : ''}`}
-          >
-            Credits
-          </Link>
-          <Link
-            href="/environment"
-            className={`app-nav-item ${active === 'environment' ? 'app-nav-item--active' : ''}`}
-          >
-            Environment
-          </Link>
-          <Link
-            href="/presentations"
-            className={`app-nav-item ${active === 'presentations' ? 'app-nav-item--active' : ''}`}
-          >
-            Presentations
-          </Link>
-          <Link
-            href="/website"
-            className={`app-nav-item ${active === 'website' ? 'app-nav-item--active' : ''}`}
-          >
-            Website
-          </Link>
-          <Link
-            href="/usage"
-            className={`app-nav-item ${active === 'usage' ? 'app-nav-item--active' : ''}`}
-          >
-            Usage
-          </Link>
-          <Link
-            href="/security"
-            className={`app-nav-item ${active === 'security' ? 'app-nav-item--active' : ''}`}
-          >
-            Security
-          </Link>
-          <Link
-            href="/notices"
-            className={`app-nav-item ${active === 'notices' ? 'app-nav-item--active' : ''}`}
-          >
-            Notices
-          </Link>
-          <Link
-            href="/audit"
-            className={`app-nav-item ${active === 'audit' ? 'app-nav-item--active' : ''}`}
-          >
-            Audit log
-          </Link>
-          <Link
-            href="/disaster-recovery"
-            className={`app-nav-item ${active === 'disaster-recovery' ? 'app-nav-item--active' : ''}`}
-          >
-            Disaster recovery
-          </Link>
-          <Link
-            href="/iso27001"
-            className={`app-nav-item ${active === 'iso27001' ? 'app-nav-item--active' : ''}`}
-          >
-            ISO 27001 audit
-          </Link>
-          <Link
-            href="/handbook"
-            className={`app-nav-item ${active === 'handbook' ? 'app-nav-item--active' : ''}`}
-          >
-            Handbook
-          </Link>
-          </>)}
+          {NAV.filter(([screen]) => can(access, SCREEN_ACCESS[screen])).map(([screen, href, label]) => (
+            <Link
+              key={screen}
+              href={href}
+              className={`app-nav-item ${active === screen ? 'app-nav-item--active' : ''}`}
+            >
+              {label}
+            </Link>
+          ))}
         </nav>
 
         <div className="app-sidebar-footer">
@@ -249,7 +202,7 @@ export default function AppShell({
         </div>
       </aside>
 
-      <main className="app-main">{children}</main>
+      <main className="app-main"><AccessProvider value={access}>{children}</AccessProvider></main>
 
       {showNotes && <ReleaseNotesModal onClose={() => setShowNotes(false)} />}
     </div>

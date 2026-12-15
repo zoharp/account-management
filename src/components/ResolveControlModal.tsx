@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import ModalShell from './ModalShell';
+import { useCan } from './AccessContext';
 import type { Iso27001ControlNote, Iso27001ControlRow, Iso27001RunControl, Iso27001Status } from '@/lib/types';
 import { assessControl, PRIORITY_LABEL, PRIORITY_TOGGLE } from '@/lib/iso27001-guidance';
 
@@ -38,6 +39,7 @@ export default function ResolveControlModal({
   onResolved: (updated: Iso27001ControlRow) => void;
 }) {
   const readOnly = snapshot !== null;
+  const canChange = useCan('change'); // 1.19.0: View staff read, Change and up answer
   const scan = snapshot ?? control;
   const assessment = assessControl(scan);
 
@@ -215,12 +217,14 @@ export default function ResolveControlModal({
               <button className="acl-btn-cancel" onClick={onClose} disabled={busy}>
                 Cancel
               </button>
+              {canChange && (<>
               <button className="acl-btn-cancel" onClick={() => void submit(false)} disabled={busy}>
                 {control.resolved ? 'Reopen with comment' : 'Save comment'}
               </button>
               <button className="btn-primary" onClick={() => void submit(true)} disabled={busy}>
                 {busy ? 'Saving…' : 'Mark resolved'}
               </button>
+              </>)}
             </div>
           </div>
         )}

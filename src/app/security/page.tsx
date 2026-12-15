@@ -1,5 +1,4 @@
-import { redirect } from 'next/navigation';
-import { getCurrentUser, isConsoleAdmin } from '@/lib/session';
+import { requireConsolePage } from '@/lib/session';
 import AppShell from '@/components/AppShell';
 import { appVersion } from '@/lib/version';
 import SecurityClient from '@/components/SecurityClient';
@@ -7,12 +6,11 @@ import SecurityClient from '@/components/SecurityClient';
 export const dynamic = 'force-dynamic';
 
 export default async function SecurityPage() {
-  const user = await getCurrentUser();
-  // Full access (Orcanos admin) only — like Usage.
-  if (!(await isConsoleAdmin(user))) redirect(user ? '/accounts' : '/login');
+  // Who may open it: SCREEN_ACCESS in lib/console-access-key.ts (1.19.0).
+  const { user, access } = await requireConsolePage('security');
 
   return (
-    <AppShell active="security" userEmail={user!.email} version={appVersion()}>
+    <AppShell active="security" userEmail={user.email} version={appVersion()} access={access}>
       <SecurityClient />
     </AppShell>
   );

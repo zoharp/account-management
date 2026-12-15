@@ -4,7 +4,7 @@
  * (system_name, control_id) so they outlive that row.
  */
 
-import { requirePlatformStaff } from '@/lib/session';
+import { requireAccess } from '@/lib/session';
 import { pgGet } from '@/lib/supabase';
 import type { Iso27001ControlNote, Iso27001ControlRow } from '@/lib/types';
 
@@ -12,7 +12,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const { error } = await requirePlatformStaff();
+  const { error } = await requireAccess('view');
   if (error) return error;
 
   const { id } = await params;

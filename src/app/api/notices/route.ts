@@ -8,7 +8,7 @@
  *   email: {dry_run:true} = recipient count; {dry_run:false, resend?} = send (once unless resend).
  */
 
-import { requirePlatformStaff } from '@/lib/session';
+import { requireAccess } from '@/lib/session';
 import { logSecurityEvent } from '@/lib/audit';
 import {
   cancelTraceNotice, createTraceNotice, listTraceAccounts, deleteTraceNotice, emailTraceNotice, listTraceNotices,
@@ -25,7 +25,7 @@ function fail(e: unknown) {
 }
 
 export async function GET() {
-  const { error } = await requirePlatformStaff();
+  const { error } = await requireAccess('view');
   if (error) return error;
   const regions = await traceRegions();
   if (!regions.length) {
@@ -59,7 +59,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const { user, error } = await requirePlatformStaff();
+  const { user, error } = await requireAccess('change');
   if (error) return error;
   const body = await req.json().catch(() => ({}));
   const regions = await traceRegions();

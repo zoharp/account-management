@@ -5,7 +5,7 @@
  * `/api/admin/security/controls`. Platform staff only. Read-only, so no audit entry.
  */
 
-import { requirePlatformStaff } from '@/lib/session';
+import { requireAccess } from '@/lib/session';
 import { getSecurityControls, traceRegions, TraceApiError } from '@/lib/trace';
 import type { DataRegion } from '@/lib/types';
 
@@ -13,7 +13,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: Request) {
-  const { error } = await requirePlatformStaff();
+  const { error } = await requireAccess('view');
   if (error) return error;
   const url = new URL(req.url);
   const regions = await traceRegions();

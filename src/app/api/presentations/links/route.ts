@@ -7,13 +7,14 @@
  * POST /api/presentations/links {id, action: 'cancel'}       — stops the link at once
  * POST /api/presentations/links {id, action: 'dismiss'}      — closes a "Request access" request
  * POST {name, days, internal, request_id}                      — a link made for a request answers it
+ * POST {…, start_deck: '<slug>'}                                 — the link opens that presentation, not the index
  *
  * Platform staff only. Always the US instance: decks are served and checked at
  * traceability.orcanos.ai (user decision — presentations are not per region).
  */
 
 import { logSecurityEvent } from '@/lib/audit';
-import { requirePlatformStaff } from '@/lib/session';
+import { requireAccess } from '@/lib/session';
 import {
   cancelDeckLink, createDeckLink, dismissDeckRequest, listDeckLinks, setDeckLinkExpiry, traceRegions, TraceApiError,
 } from '@/lib/trace';
@@ -48,7 +49,7 @@ function days(v: unknown): number {
 }
 
 export async function GET() {
-  const { error } = await requirePlatformStaff();
+  const { error } = await requireAccess('view');
   if (error) return error;
   const bad = await usRegion();
   if (bad) return bad;
@@ -60,7 +61,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const { user, error } = await requirePlatformStaff();
+  const { user, error } = await requireAccess('view'); // any staff may share decks (1.19.0)
   if (error) return error;
   const bad = await usRegion();
   if (bad) return bad;
@@ -84,10 +85,14 @@ export async function POST(req: Request) {
     const name = String(b.name ?? '').trim().slice(0, 120);
     if (!name) return Response.json({ detail: 'Type who the link is for.' }, { status: 422 });
     const requestId = Number(b.request_id) > 0 ? Number(b.request_id) : undefined;
+    // The presentation the link opens on ('' = the index). Traceability checks it against its served decks.
+    const startDeck = String(b.start_deck ?? '').trim().toLowerCase().slice(0, 60);
     const r = await createDeckLink(REGION, {
-      name, days: days(b.days), internal: !!b.internal, created_by: user!.email, request_id: requestId });
+      name, days: days(b.days), internal: !!b.internal, created_by: user!.email, request_id: requestId,
+      ...(startDeck ? { start_deck: startDeck } : {}) });
     await logSecurityEvent('presentation_link_created', {
-      user, detail: { id: r.id, name, days: days(b.days) || 'never', internal: !!b.internal } });
+      user, detail: { id: r.id, name, days: days(b.days) || 'never', internal: !!b.internal,
+        start_deck: (r.start_deck as string) || 'index' } });
     return Response.json(r);
   } catch (e) {
     return fail(e);

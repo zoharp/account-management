@@ -1,9 +1,26 @@
 [
   {
+    "version": "1.19.0",
+    "date": "2026-12-15",
+    "changes": [
+      "✨ Staff who are not Orcanos admins now see every screen, not only Accounts: Usage, Presentations (including making personal presentation links), Security, Notices, Audit log, Disaster recovery, ISO 27001, Website and Handbook. View lets them read; Change and up also lets them edit notices and ISO 27001 answers.",
+      "🔒 Staff, Credits and Environment stay with Orcanos admins only."
+    ]
+  },
+    {
+      "version": "1.18.1",
+      "date": "2026-12-15",
+      "changes": [
+        "✨ Presentations → Personal links: choose which presentation a new link opens on (\"Opens on\"). The person lands on that presentation; the index and every other presentation stay open to them. Your last choice is remembered in this browser, and the links list shows where each link opens."
+      ]
+    },
+  {
     "version": "1.18.0",
     "date": "2026-12-12",
     "changes": [
       "🔧 The console's sign-in settings (Google, Microsoft, email) are now its own, kept in the platform settings, instead of being borrowed from a customer account. Google sign-in's client id was corrected on the way.",
+      "🔒 Sign in with Google accepts only Orcanos company Google accounts (orcanos.com); Google offers only those in its account chooser.",
+      "✨ The sign-in screen shows the app version.",
       "✨ New Security page: every protection of the Traceability app in one list — request rate limits per address and per signed-in person, sign-in throttles, admin-console lockout, Supplier Portal locks, upload size caps, invitation and AI credit quotas, alerts and the freeze watchdog — with the number in force now, its window, what happens at the limit and where it is set.",
       "✨ Security page shows which accounts came near (70 % or more) or hit a limit, how close (bar per limit, click an account for every limit and details), the busiest client addresses, and the whole-server load (requests at once, refused calls, errors, event-loop delay). Refreshes every 30 seconds, per region."
     ]

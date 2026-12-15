@@ -46,6 +46,33 @@ export function can(have: ConsoleAccess | null | undefined, need: ConsoleAccess)
   return ACCESS_ORDER.indexOf(have) >= ACCESS_ORDER.indexOf(need);
 }
 
+// ── Which screen needs which level (1.19.0) ──────────────────────────────────
+
+/**
+ * One list for the nav (`AppShell`) and the page guards (`requireConsolePage`). Every working
+ * screen opens at View — what someone may *change* on it is decided by its routes (`change` for
+ * writes). Only the three screens that govern the console itself stay Admin: Staff (who gets
+ * access — a limited person there could promote themselves), Credits (pricing and default limits
+ * for every customer) and Environment (switches every trace call for everyone).
+ */
+export const SCREEN_ACCESS = {
+  accounts: 'view',
+  staff: 'admin',
+  credits: 'admin',
+  environment: 'admin',
+  presentations: 'view',
+  website: 'view',
+  usage: 'view',
+  security: 'view',
+  notices: 'view',
+  audit: 'view',
+  'disaster-recovery': 'view',
+  iso27001: 'view',
+  handbook: 'view',
+} as const satisfies Record<string, ConsoleAccess>;
+
+export type ConsoleScreen = keyof typeof SCREEN_ACCESS;
+
 // ── The checkbox model the Staff screen shows ────────────────────────────────
 
 /** The Staff screen's four boxes. There is no Admin box — that comes from Orcanos. */

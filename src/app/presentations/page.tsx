@@ -1,5 +1,4 @@
-import { redirect } from 'next/navigation';
-import { getCurrentUser, isConsoleAdmin } from '@/lib/session';
+import { requireConsolePage } from '@/lib/session';
 import AppShell from '@/components/AppShell';
 import { appVersion } from '@/lib/version';
 import PresentationsClient from '@/components/PresentationsClient';
@@ -7,12 +6,11 @@ import PresentationsClient from '@/components/PresentationsClient';
 export const dynamic = 'force-dynamic';
 
 export default async function PresentationsPage() {
-  const user = await getCurrentUser();
-  // Full access (Orcanos admin) only. Limited staff (1.15.0) have only Accounts.
-  if (!(await isConsoleAdmin(user))) redirect(user ? '/accounts' : '/login');
+  // Who may open it: SCREEN_ACCESS in lib/console-access-key.ts (1.19.0).
+  const { user, access } = await requireConsolePage('presentations');
 
   return (
-    <AppShell active="presentations" userEmail={user!.email} version={appVersion()}>
+    <AppShell active="presentations" userEmail={user.email} version={appVersion()} access={access}>
       <PresentationsClient />
     </AppShell>
   );

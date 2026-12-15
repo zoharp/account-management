@@ -9,6 +9,8 @@ the `release-management` convention.
 
 | Version | Date | Summary |
 |---|---|---|
+| `1.19.0` | 2026-12-15 | **Limited staff see every screen** — `SCREEN_ACCESS` (`lib/console-access-key.ts`) drives nav + page guards (`requireConsolePage`); reads at View, writes at Change, deck links at any level; Staff / Credits / Environment stay Admin. |
+| `1.18.1` | 2026-12-15 | **Presentation links open on a chosen presentation** — *Opens on* picker on Personal links; stored on the trace link (`start_deck`, traceability-matrix deck_links.py), `/d/<code>` lands there, index still reachable. |
 | `1.18.0` | 2026-12-12 | **Console sign-in settings in master `platform_settings.console_auth`** — not borrowed from `orcanosdemo`; `PLATFORM_ACCOUNT` removed; Google client id fixed. (+ Security page, parallel chat) |
 | `1.17.2` | 2026-12-12 | **Google sign-in for Orcanos-registered staff** — case-insensitive email match; Google no longer overwrites the Orcanos admin answer. |
 | `1.17.1` | 2026-12-11 | **Modules popover fix + ALM group** — switch now before its own name (Risk's switch sat beside "Defects"); ALM = Traceability, Risk, Defects. |

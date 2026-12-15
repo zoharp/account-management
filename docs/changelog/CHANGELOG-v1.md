@@ -9,6 +9,46 @@ Newest first.
 
 ---
 
+**1.19.0** (2026-12-15) — **Limited staff see every screen, not only Accounts.** User: "in Staff I see people can
+only see accounts — I want them to track usage, create links to presentations, etc. — so all is available for them."
+
+- **One list decides who opens what:** `SCREEN_ACCESS` in `lib/console-access-key.ts` (client-safe). `AppShell`
+  builds the nav from it; every page guard is `requireConsolePage(screen)` (`lib/session.ts`) — no session →
+  `/login`, too low → `/accounts`. `AppShell` now wraps the page in `AccessProvider`, so `useCan()` works on
+  every screen, and `access` is a required prop.
+- **Opened at View:** Usage, Presentations, Website, Security, Notices, Audit log, Disaster recovery, ISO 27001,
+  Handbook. Their GET routes moved from `requirePlatformStaff()` to `requireAccess('view')`.
+- **Writes:** `POST /api/notices` (notices reach customers, incl. e-mail), `PATCH /api/iso27001/:id`,
+  `POST /api/iso27001/runs` → `requireAccess('change')`; the buttons are hidden below Change (`NoticesClient`,
+  `Iso27001Client` import, `ResolveControlModal`). `POST /api/presentations/links` → `requireAccess('view')`:
+  sharing decks is what any staff member is there for; every link write stays audited with who made it.
+- **Still Admin only (`requirePlatformStaff`):** Staff (a limited person there could raise their own level),
+  Credits + `settings/credit-limits` (pricing and default limits for every customer), Environment +
+  `settings/trace-environment` (switches every trace call for everyone), account delete / move, trace row delete.
+- Audit log now readable by limited staff: it carries sign-in failure reasons and client addresses — accepted
+  as part of "all is available".
+
+---
+
+**1.18.1** (2026-12-15) — **Presentation links open on a chosen presentation.** User: "the link should
+direct to a specific one, even though the index is available — let me select the default presentation when
+I create the link."
+
+- **Personal links → *Opens on*** (`components/DeckLinks.tsx`): a select beside *Valid for*, filled from the
+  `decks` list trace now returns with `GET /api/admin/deck-links` (served decks + viewers; the main index
+  `presentations` is the default and not listed). Last choice kept in `localStorage` (`deckLinks.startDeck`).
+  The table and the "link made" banner say where a link opens.
+- `POST /api/presentations/links` passes `start_deck` to trace (`createDeckLink`) and audits it in
+  `presentation_link_created` (`start_deck`, or `index`).
+- **Trace side** (traceability-matrix `deck_links.py`, same day): column `deck_links.start_deck` (added at
+  start-up), validated against the served decks; `/d/<code>` redirects there, falling back to the index when
+  the deck has been taken off the site. The link still opens every deck; only where it lands changes, so the
+  URL stays `/d/<code>` and *Copy link* in the table carries the choice.
+- **Older trace build:** no `decks` in the answer → picker hidden, links open the index as before.
+- Not changeable after creation (make a new link). Needs a traceability-matrix deploy to show up.
+
+---
+
 **1.18.0** (2026-12-12) — **The console's sign-in settings are its own** *(shares 1.18.0 with the Security page, written in a parallel chat)*. User: "orcanosdemo has nothing to do with account management … move all to master". Until now every sign-in route read QMS's per-tenant `auth_methods` row for `PLATFORM_ACCOUNT` (`orcanosdemo`), so the console's login depended on a customer tenant's row. New master `platform_settings` row `console_auth` (`{google, office365, local}`, secrets AES-GCM via `ENCRYPTION_KEY`), read by `getConsoleAuthConfig()` in new `lib/console-auth.ts`; `api/auth/config`, `google`, `office365`, `local/login` use it. `platformAccount()` / `PLATFORM_ACCOUNT` and `getAuthMethodsConfig` removed. Knock-ons: sessions and audit rows carry `account: "account-management"` (was `orcanosdemo`); the Orcanos sign-in URL fallback is `ORCANOS_LOGIN_URL` directly (it went through `orcanosdemo`'s `orcanos_api_url`, i.e. the demo tenant); `POST /api/accounts/delete` no longer refuses `orcanosdemo` as "the platform account". Seeded live 2026-12-12 from the `orcanosdemo` row (google on, client id + `.com`, secret encrypted; office365 off; local on with its password policy). The `orcanosdemo` `auth_methods` row is untouched (QMS). Verified: `tsc --noEmit`, `next build`, `next start` → `GET /api/auth/config` returns google (fixed id) + local from the new row. Not deployed; Google sign-in not done end to end (redirect URI must be registered on the Google client).
 
 *Added the same day:* **Google = orcanos.com Workspace only.** User: "making sure only orcanos accounts can login … orcanos domain". `api/auth/google` now refuses a profile whose `hd` (hosted domain, set by Google only for Workspace accounts) is not `PLATFORM_EMAIL_DOMAIN` — before, the gate was the email suffix + `email_verified`, which a consumer Google account created on an @orcanos.com address also passes. `completeLogin`'s domain + Staff-list check stays as the second layer. `GET /api/auth/config` sends `hosted_domain` and the login screen adds `hd=` to the authorize URL so Google's chooser offers only orcanos.com accounts (UX only). Orcanos sign-in was already domain-bound by the same `completeLogin` check. **Login screen shows the version** (`v1.18.0` under the card; `appVersion()` passed from `login/page.tsx`, `.login-version`). Verified: `tsc --noEmit`.

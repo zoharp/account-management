@@ -7,7 +7,7 @@
  * ISO 27001:2022 A.8.15 / A.8.16 evidence.
  */
 
-import { requirePlatformStaff } from '@/lib/session';
+import { requireAccess } from '@/lib/session';
 import { pgGet } from '@/lib/supabase';
 import { VALID_EVENT_TYPE } from '@/lib/audit-events';
 import type { AuditLogRow } from '@/lib/types';
@@ -16,7 +16,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: Request) {
-  const { error } = await requirePlatformStaff();
+  const { error } = await requireAccess('view');
   if (error) return error;
 
   const url = new URL(req.url);

@@ -13,9 +13,16 @@ interface Link {
   expires_at: string | null; cancelled_at: string | null; internal: boolean;
   status: 'active' | 'expired' | 'cancelled'; last_used_at: string | null;
   views: number; decks: number; slides_seen: number; minutes: number; last_view: string | null; deck_list: string[];
+  start_deck?: string;   // '' / absent = opens the index (traceability 2026-12-15+)
 }
+interface DeckChoice { slug: string; title: string; viewer: boolean }
 interface AccessRequest { id: number; email: string; name: string; page: string; created_at: string; mailed: boolean }
-interface Data { links: Link[]; requests?: AccessRequest[]; in_grace: boolean; grace_until: string | null; off: boolean; home_url: string }
+interface Data {
+  links: Link[]; requests?: AccessRequest[]; in_grace: boolean; grace_until: string | null; off: boolean; home_url: string;
+  decks?: DeckChoice[];   // absent = an older traceability build: no start-presentation choice
+}
+
+const START_KEY = 'deckLinks.startDeck';   // the last start presentation chosen, per browser
 
 const DAY_CHOICES = [4, 7, 14, 30];
 
@@ -54,6 +61,13 @@ export default function DeckLinks() {
   const [extend, setExtend] = useState<number | null>(null);
   const [forRequest, setForRequest] = useState<AccessRequest | null>(null);
   const [madeFor, setMadeFor] = useState('');
+  const [startDeck, setStartDeck] = useState('');
+
+  useEffect(() => { try { setStartDeck(localStorage.getItem(START_KEY) || ''); } catch { /* ignore */ } }, []);
+  function chooseStart(v: string) {
+    setStartDeck(v);
+    try { localStorage.setItem(START_KEY, v); } catch { /* ignore */ }
+  }
 
   const load = useCallback(async () => {
     try {
@@ -90,7 +104,8 @@ export default function DeckLinks() {
 
   async function create() {
     if (!name.trim() || (days === -1 && !chosenDays)) return;
-    const l = await post({ name: name.trim(), days: chosenDays, internal, request_id: forRequest?.id });
+    const l = await post({ name: name.trim(), days: chosenDays, internal, request_id: forRequest?.id,
+      start_deck: decks.some((d) => d.slug === startDeck) ? startDeck : '' });
     if (l) { setMade(l); setMadeFor(forRequest?.email ?? ''); setName(''); setForRequest(null); }
   }
 
@@ -98,6 +113,9 @@ export default function DeckLinks() {
     try { await navigator.clipboard.writeText(l.url); setCopied(l.id); setTimeout(() => setCopied(null), 1800); } catch { /* ignore */ }
   }
 
+  // The index (orcanos-presentations) is the default; the other viewers (e.g. M&A) and every deck can be chosen.
+  const decks = (data?.decks ?? []).filter((d) => d.slug !== 'presentations');
+  const deckTitle = (slug?: string) => (slug ? decks.find((d) => d.slug === slug)?.title ?? slug : '');
   const links = (data?.links ?? []).filter((l) => showAll || l.status === 'active');
   const hidden = (data?.links.length ?? 0) - links.length;
 
@@ -114,7 +132,7 @@ export default function DeckLinks() {
         )}
       </div>
       <p className="acl-muted" style={{ fontSize: 13, margin: '6px 0 14px' }}>
-        One link per person. It opens every presentation until it expires.
+        One link per person. It opens every presentation until it expires — on the index, or on the presentation you choose.
       </p>
 
       {(data?.requests?.length ?? 0) > 0 && (
@@ -159,6 +177,14 @@ export default function DeckLinks() {
           <input className="acl-input" style={{ width: 90 }} type="number" min={1} max={3650} placeholder="Days"
             value={custom} onChange={(e) => setCustom(e.target.value)} />
         )}
+        {decks.length > 0 && (
+          <select className="acl-select" value={decks.some((d) => d.slug === startDeck) ? startDeck : ''}
+            aria-label="Opens on" title="Where the link opens. The index and every other presentation stay available."
+            onChange={(e) => chooseStart(e.target.value)} style={{ maxWidth: 280 }}>
+            <option value="">Opens on: the index (all presentations)</option>
+            {decks.map((d) => <option key={d.slug} value={d.slug}>Opens on: {d.title}</option>)}
+          </select>
+        )}
         <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}
           title="For you or Orcanos staff: this link's views are left out of the statistics">
           <input type="checkbox" checked={internal} onChange={(e) => setInternal(e.target.checked)} />
@@ -172,7 +198,8 @@ export default function DeckLinks() {
       {made && (
         <div style={{ marginTop: 12, padding: '10px 12px', borderRadius: 10, background: '#f4eefb',
           display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 13 }}>Link for <b>{made.name}</b> ({left(made.expires_at).toLowerCase()}):</span>
+          <span style={{ fontSize: 13 }}>Link for <b>{made.name}</b> ({left(made.expires_at).toLowerCase()}
+            {made.start_deck ? `, opens on ${deckTitle(made.start_deck)}` : ''}):</span>
           <code style={{ fontSize: 13, userSelect: 'all' }}>{made.url}</code>
           <button className="acl-btn-cancel" onClick={() => copy(made)}>{copied === made.id ? 'Copied ✓' : 'Copy'}</button>
           {madeFor && (
@@ -201,7 +228,8 @@ export default function DeckLinks() {
                   <tr key={l.id}>
                     <td>
                       <div style={{ fontWeight: 600 }}>{l.name}{l.internal && <span className="acl-muted" style={{ fontWeight: 400 }}> · internal</span>}</div>
-                      <div className="acl-muted" style={{ fontSize: 12 }}>Made {when(l.created_at)}{l.created_by ? ` by ${l.created_by}` : ''}</div>
+                      <div className="acl-muted" style={{ fontSize: 12 }}>Made {when(l.created_at)}{l.created_by ? ` by ${l.created_by}` : ''}
+                        {l.start_deck ? ` · opens on ${deckTitle(l.start_deck)}` : ''}</div>
                     </td>
                     <td>
                       <span style={{ padding: '2px 10px', borderRadius: 999, fontSize: 12, fontWeight: 600,

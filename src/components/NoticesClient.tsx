@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ACCOUNT_KINDS, kindLabel, type KindFilter } from '@/lib/account-kind-key';
 import type { AccountKind } from '@/lib/types';
+import { useCan } from './AccessContext';
 
 /**
  * Notices — planned downtime and other messages to the users of the traceability app
@@ -76,6 +77,7 @@ const emptyDraft = (regions: string[]): Draft => ({
 });
 
 export default function NoticesClient() {
+  const canChange = useCan('change'); // 1.19.0: notices reach customers — Change and up
   const [data, setData] = useState<Data | null>(null);
   const [err, setErr] = useState('');
   const [toast, setToast] = useState('');
@@ -234,9 +236,11 @@ export default function NoticesClient() {
       </div>
 
       <div className="acl-toolbar" style={{ gap: 12 }}>
-        <button className="btn-primary" onClick={() => setDraft(emptyDraft(regions))} disabled={!regions.length}>
-          + New notice
-        </button>
+        {canChange && (
+          <button className="btn-primary" onClick={() => setDraft(emptyDraft(regions))} disabled={!regions.length}>
+            + New notice
+          </button>
+        )}
         <button className="acl-btn-cancel" onClick={load}>↻ Refresh</button>
       </div>
 
@@ -297,10 +301,12 @@ export default function NoticesClient() {
                         {!n.email_status && <span className="acl-muted">Not sent</span>}
                       </td>
                       <td className="acl-row-actions" style={{ whiteSpace: 'nowrap' }}>
+                        {canChange && (<>
                         <button className="btn-sm" onClick={() => edit(n)}>Edit</button>{' '}
                         <button className="btn-sm" onClick={() => openMail(n)} disabled={n.cancelled || n.email_status === 'sending'}>E-mail…</button>{' '}
                         {!n.cancelled && st.label !== 'Ended' && <button className="btn-sm" onClick={() => act(n, 'cancel')}>Stop</button>}{' '}
                         <button className="btn-danger-sm" onClick={() => act(n, 'delete')}>Delete</button>
+                        </>)}
                       </td>
                     </tr>
                   );

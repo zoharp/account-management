@@ -190,7 +190,10 @@ export default function StaffClient() {
           <p className="app-page-sub">
             Who can sign in to this console, and what they may do. Everyone signs in with their
             Orcanos password. An <b>Orcanos admin</b> gets full access; anyone else gets the
-            permissions ticked here and sees only the Accounts screen.
+            permissions ticked here. Every screen opens to them — Usage, Presentations (and making
+            presentation links), Security, Notices, Audit log, Disaster recovery, ISO 27001,
+            Website, Handbook — except Staff, Credits and Environment, which stay with Orcanos admins.
+            View reads; Change and up may also edit (accounts, notices, ISO 27001 answers).
           </p>
         </div>
       </div>

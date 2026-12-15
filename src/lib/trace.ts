@@ -1125,7 +1125,7 @@ export async function listDeckLinks(region: DataRegion): Promise<Record<string, 
 
 export async function createDeckLink(
   region: DataRegion,
-  body: { name: string; days: number; internal: boolean; created_by: string; request_id?: number },
+  body: { name: string; days: number; internal: boolean; created_by: string; request_id?: number; start_deck?: string },
 ): Promise<Record<string, unknown>> {
   return call(region, '/api/admin/deck-links', { method: 'POST', body: JSON.stringify(body) });
 }

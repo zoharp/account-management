@@ -14,7 +14,7 @@
  * visible side by side.
  */
 
-import { requirePlatformStaff } from '@/lib/session';
+import { requireAccess } from '@/lib/session';
 import { pgGet, pgPatch, pgPost } from '@/lib/supabase';
 import { latestRun } from '@/lib/iso27001';
 import { logSecurityEvent } from '@/lib/audit';
@@ -26,7 +26,7 @@ export const dynamic = 'force-dynamic';
 const VALID_STATUS = new Set<Iso27001Status>(['pass', 'partial', 'fail', 'blocked', 'not_applicable']);
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const { user, error } = await requirePlatformStaff();
+  const { user, error } = await requireAccess('change');
   if (error) return error;
 
   const { id } = await params;

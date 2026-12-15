@@ -18,7 +18,7 @@
 
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { requirePlatformStaff } from '@/lib/session';
+import { requireAccess } from '@/lib/session';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -26,7 +26,7 @@ export const dynamic = 'force-dynamic';
 const DECK_PATH = path.join(process.cwd(), 'docs', 'platform', 'orcanos-ai-infrastructure.html');
 
 export async function GET() {
-  const { error } = await requirePlatformStaff();
+  const { error } = await requireAccess('view');
   if (error) return error;
 
   let html: string;

@@ -18,7 +18,14 @@ import { jwtSecret, platformEmailDomain } from './env';
 import { pgGet } from './supabase';
 import type { PlatformUser } from './types';
 import { getStoredAccess } from './console-access';
-import { ACCESS_LABELS, can, type ConsoleAccess } from './console-access-key';
+import { redirect } from 'next/navigation';
+import {
+  ACCESS_LABELS,
+  SCREEN_ACCESS,
+  can,
+  type ConsoleAccess,
+  type ConsoleScreen,
+} from './console-access-key';
 
 export const SESSION_COOKIE = 'session_token';
 const TOKEN_EXPIRE_HOURS = 24;
@@ -156,6 +163,20 @@ export async function getConsoleUser(): Promise<{ user: PlatformUser; access: Co
   const user = await getCurrentUser();
   const access = await consoleAccessOf(user);
   return user && access ? { user, access } : null;
+}
+
+/**
+ * Page guard (1.19.0): the signed-in user and their access, if they may open `screen`.
+ * Not signed in / no access → `/login`; access too low → `/accounts`. UX only — the routes the
+ * page calls are the boundary.
+ */
+export async function requireConsolePage(
+  screen: ConsoleScreen,
+): Promise<{ user: PlatformUser; access: ConsoleAccess }> {
+  const me = await getConsoleUser();
+  if (!me) redirect('/login');
+  if (!can(me.access, SCREEN_ACCESS[screen])) redirect('/accounts');
+  return me;
 }
 
 /**

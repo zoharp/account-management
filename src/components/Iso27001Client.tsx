@@ -18,6 +18,7 @@ import {
   type Iso27001Priority,
 } from '@/lib/iso27001-guidance';
 import ResolveControlModal from './ResolveControlModal';
+import { useCan } from './AccessContext';
 
 /**
  * ISO 27001 Annex A control status per audited system (Ask Paul, Traceability).
@@ -95,6 +96,7 @@ async function getJson<T>(url: string): Promise<T> {
 type ViewRow = Iso27001RunControl & { current?: Iso27001ControlRow; assessment: Iso27001Assessment };
 
 export default function Iso27001Client() {
+  const canChange = useCan('change'); // 1.19.0: View staff read only
   const [system, setSystem] = useState(DEFAULT_ISO27001_SYSTEM);
   const [runs, setRuns] = useState<Iso27001AuditRun[]>([]);
   const [runsError, setRunsError] = useState('');
@@ -290,9 +292,11 @@ export default function Iso27001Client() {
                 if (f) void importLedger(f);
               }}
             />
-            <button className="acl-btn-cancel" onClick={() => fileInput.current?.click()} disabled={importing}>
-              {importing ? 'Importing…' : '⤒ Import run'}
-            </button>
+            {canChange && (
+              <button className="acl-btn-cancel" onClick={() => fileInput.current?.click()} disabled={importing}>
+                {importing ? 'Importing…' : '⤒ Import run'}
+              </button>
+            )}
             <button className="acl-btn-cancel" onClick={() => void load()} disabled={loading}>
               {loading ? 'Loading…' : '↺ Refresh'}
             </button>

@@ -3,7 +3,7 @@
  * as that run saw them. Read-only: runs are never edited after import.
  */
 
-import { requirePlatformStaff } from '@/lib/session';
+import { requireAccess } from '@/lib/session';
 import { pgGet } from '@/lib/supabase';
 import { sortByControlId } from '@/lib/iso27001';
 import type { Iso27001AuditRun, Iso27001RunControl } from '@/lib/types';
@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const { error } = await requirePlatformStaff();
+  const { error } = await requireAccess('view');
   if (error) return error;
 
   const { id } = await params;

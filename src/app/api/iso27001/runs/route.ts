@@ -12,7 +12,7 @@
  * an operator's answer.
  */
 
-import { requirePlatformStaff } from '@/lib/session';
+import { requireAccess } from '@/lib/session';
 import { pgDelete, pgGet, pgPost, pgUpsert } from '@/lib/supabase';
 import { logSecurityEvent } from '@/lib/audit';
 import { ISO27001_SYSTEMS } from '@/lib/iso27001-systems';
@@ -27,7 +27,7 @@ function knownSystem(key: unknown): key is string {
 }
 
 export async function GET(req: Request) {
-  const { error } = await requirePlatformStaff();
+  const { error } = await requireAccess('view');
   if (error) return error;
 
   const system = new URL(req.url).searchParams.get('system');
@@ -45,7 +45,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const { user, error } = await requirePlatformStaff();
+  const { user, error } = await requireAccess('change');
   if (error) return error;
 
   const body = (await req.json().catch(() => null)) as { system_name?: unknown; ledger?: unknown } | null;
