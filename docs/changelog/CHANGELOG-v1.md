@@ -57,7 +57,9 @@ only To, a greeting name and an empty message box.
 - The fixed text is a copy of traceability `deck_links._link_email` (`LINK_MAIL_SUBJECT`, `linkValidity()` uses UTC
   and `%d %b %Y` like the server). Change one, change the other. No traceability change; the request body is
   unchanged (`to`, `greeting_name`, `message`).
-- To defaults to the last address the link was e-mailed to, else the address inside the link name (`emailIn`, e.g.
+- To defaults to the last address the link was e-mailed to, else the requester's address when the link answered an
+  access request (traceability now sends `request_email` on every link, from `deck_access_requests.link_id`; user:
+  "put the email of the requester"), else the address inside the link name (`emailIn`, e.g.
   a link named `michael.hammond@ge.com` or `John (john@acme.com)`); the greeting, when trace gives none (a name that
   is only an address), comes from it too (`firstNameOfEmail`: `michael.hammond@…` → "Michael"). User: "if To is empty,
   will it be sent to Michael?" — the subtitle now reads *Link made for: …* and an empty To says nothing is sent

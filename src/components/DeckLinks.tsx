@@ -15,6 +15,7 @@ interface Link {
   views: number; decks: number; slides_seen: number; minutes: number; last_view: string | null; deck_list: string[];
   start_deck?: string;   // '' / absent = opens the index (traceability 2026-12-15+)
   emailed_to?: string; emailed_at?: string | null;   // last Send e-mail (traceability 2026-12-16+)
+  request_email?: string;   // the access request this link answered (traceability 2026-12-16+); To defaults to it
   greeting_name?: string;   // "Hello <name>,": first word of the Request access name, else of the link name
 }
 interface DeckChoice { slug: string; title: string; viewer: boolean }
@@ -141,7 +142,7 @@ export default function DeckLinks() {
     }
   }
 
-  function openCompose(l: Link, to = l.emailed_to || emailIn(l.name)) {
+  function openCompose(l: Link, to = l.emailed_to || l.request_email || emailIn(l.name)) {
     setSentTo('');
     setCompose({ link: l, to, greeting: l.greeting_name || firstNameOfEmail(to), message: '' });
   }
