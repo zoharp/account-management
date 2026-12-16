@@ -15,6 +15,7 @@ interface Link {
   views: number; decks: number; slides_seen: number; minutes: number; last_view: string | null; deck_list: string[];
   start_deck?: string;   // '' / absent = opens the index (traceability 2026-12-15+)
   emailed_to?: string; emailed_at?: string | null;   // last Send e-mail (traceability 2026-12-16+)
+  greeting_name?: string;   // "Hello <name>,": first word of the Request access name, else of the link name
 }
 interface DeckChoice { slug: string; title: string; viewer: boolean }
 interface AccessRequest { id: number; email: string; name: string; page: string; created_at: string; mailed: boolean }
@@ -23,7 +24,7 @@ interface Data {
   decks?: DeckChoice[];   // absent = an older traceability build: no start-presentation choice
   mail_on?: boolean;      // traceability can send e-mail; absent / false = only Copy and the mailto: fallback
 }
-interface Compose { link: Link; to: string; message: string }
+interface Compose { link: Link; to: string; greeting: string; message: string }
 
 const START_KEY = 'deckLinks.startDeck';   // the last start presentation chosen, per browser
 
@@ -120,12 +121,13 @@ export default function DeckLinks() {
 
   function openCompose(l: Link, to = l.emailed_to || '') {
     setSentTo('');
-    setCompose({ link: l, to, message: '' });
+    setCompose({ link: l, to, greeting: l.greeting_name || '', message: '' });
   }
 
   async function send() {
     if (!compose || !compose.to.trim()) return;
-    const r = await post({ id: compose.link.id, action: 'send', to: compose.to.trim(), message: compose.message });
+    const r = await post({ id: compose.link.id, action: 'send', to: compose.to.trim(), greeting_name: compose.greeting.trim(),
+      message: compose.message });
     if (r) { setSentTo(compose.to.trim()); setCompose(null); }
   }
 
@@ -239,7 +241,7 @@ export default function DeckLinks() {
         <div style={{ marginTop: 12, padding: '12px', borderRadius: 10, border: '1px solid var(--border)' }}>
           <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 8 }}>
             E-mail the link for {compose.link.name}
-            <span className="acl-muted" style={{ fontWeight: 400 }}> — sent by Orcanos mail; replies come to you and you get a copy.</span>
+            <span className="acl-muted" style={{ fontWeight: 400 }}> — sent by Orcanos mail, signed "Orcanos Team"; replies come to you and you get a copy.</span>
           </div>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 8 }}>
             <label style={{ fontSize: 13 }} htmlFor="deck-send-to">To</label>
@@ -247,11 +249,16 @@ export default function DeckLinks() {
               placeholder="name@company.com" value={compose.to} maxLength={160}
               onChange={(e) => setCompose({ ...compose, to: e.target.value })} />
           </div>
+          <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 8, fontSize: 13 }}>
+            <label htmlFor="deck-send-hello">Hello</label>
+            <input id="deck-send-hello" className="acl-input" style={{ width: 160 }} placeholder="(no name)"
+              value={compose.greeting} maxLength={40} onChange={(e) => setCompose({ ...compose, greeting: e.target.value })} />,
+          </div>
           <textarea className="acl-input" rows={4} style={{ width: '100%', resize: 'vertical', fontFamily: 'inherit' }}
-            placeholder={'Optional message, e.g. "Hi John, as promised in our call…". Without one the e-mail starts with "Hello,".'}
+            placeholder={'Optional message after the greeting, e.g. "As promised in our call…"'}
             value={compose.message} maxLength={2000} onChange={(e) => setCompose({ ...compose, message: e.target.value })} />
           <div className="acl-muted" style={{ fontSize: 12, margin: '6px 0 10px' }}>
-            The e-mail adds the link as a button and its expiry.
+            The e-mail adds the link as a button, its expiry, and "Best regards, Orcanos Team".
           </div>
           <button className="btn-primary" disabled={busy || !compose.to.trim()} onClick={send}>{busy ? 'Sending…' : 'Send'}</button>{' '}
           <button className="acl-btn-cancel" onClick={() => setCompose(null)}>Cancel</button>

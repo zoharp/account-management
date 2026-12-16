@@ -1141,7 +1141,7 @@ export async function setDeckLinkExpiry(region: DataRegion, id: number, days: nu
 
 /** E-mail an active link from traceability's mail server (2026-12-16). Reply-To + Cc = `by`. */
 export async function sendDeckLink(
-  region: DataRegion, id: number, body: { to: string; message: string; by: string; by_name: string },
+  region: DataRegion, id: number, body: { to: string; greeting_name: string; message: string; by: string },
 ): Promise<Record<string, unknown>> {
   return call(region, `/api/admin/deck-links/${id}/send`, { method: 'POST', body: JSON.stringify(body) });
 }

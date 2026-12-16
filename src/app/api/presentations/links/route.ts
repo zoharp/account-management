@@ -8,7 +8,7 @@
  * POST /api/presentations/links {id, action: 'dismiss'}      — closes a "Request access" request
  * POST {name, days, internal, request_id}                      — a link made for a request answers it
  * POST {…, start_deck: '<slug>'}                                 — the link opens that presentation, not the index
- * POST {id, action: 'send', to, message}                          — e-mails the link (traceability's mail; Reply-To + Cc = me)
+ * POST {id, action: 'send', to, greeting_name, message}           — e-mails the link (traceability's mail; Reply-To + Cc = me; signed Orcanos Team)
  *
  * Platform staff only. Always the US instance: decks are served and checked at
  * traceability.orcanos.ai (user decision — presentations are not per region).
@@ -81,7 +81,8 @@ export async function POST(req: Request) {
     if (b.action === 'send') {
       const to = String(b.to ?? '').trim().slice(0, 160);
       const r = await sendDeckLink(REGION, Number(b.id), {
-        to, message: String(b.message ?? '').slice(0, 2000), by: user!.email, by_name: user!.display_name || '' });
+        to, greeting_name: String(b.greeting_name ?? '').trim().slice(0, 40), message: String(b.message ?? '').slice(0, 2000),
+        by: user!.email });
       await logSecurityEvent('presentation_link_emailed', { user, detail: { id: b.id, name: r.name, to } });
       return Response.json(r);
     }

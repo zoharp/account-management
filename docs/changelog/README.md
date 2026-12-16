@@ -9,7 +9,7 @@ the `release-management` convention.
 
 | Version | Date | Summary |
 |---|---|---|
-| `1.20.1` | 2026-12-16 | **Link e-mail: "please don't forward it" removed** (e-mail + send-form hint); validation URS/SRS/VER-923 synced to Orcanos; local-dev trace password trap documented. |
+| `1.20.1` | 2026-12-16 | **Link e-mail: "Hello <first name>,", signed Orcanos Team, "please don't forward it" removed**; validation URS/SRS/VER-923 synced to Orcanos; local-dev trace password trap documented. |
 | `1.20.0` | 2026-12-16 | **Send a presentation link by e-mail** — *E-mail* on each active link (composer: To + message); sent by traceability's mailer (`POST /api/admin/deck-links/{id}/send`, traceability 6.2.6), Reply-To + Cc = me; audited `presentation_link_emailed`. |
 | `1.19.0` | 2026-12-15 | **Limited staff see every screen** — `SCREEN_ACCESS` (`lib/console-access-key.ts`) drives nav + page guards (`requireConsolePage`); reads at View, writes at Change, deck links at any level; Staff / Credits / Environment stay Admin. |
 | `1.18.1` | 2026-12-15 | **Presentation links open on a chosen presentation** — *Opens on* picker on Personal links; stored on the trace link (`start_deck`, traceability-matrix deck_links.py), `/d/<code>` lands there, index still reachable. |

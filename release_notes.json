@@ -3,7 +3,8 @@
     "version": "1.20.1",
     "date": "2026-12-16",
     "changes": [
-      "🔧 Presentation link e-mails are shorter: the \"please don't forward it\" line was removed, and the send form no longer mentions it."
+      "✨ Presentation link e-mails greet the person by first name (\"Hello John,\"), taken from the name they typed when asking for access, or else from the link's name. You can change it in the send form.",
+      "🔧 The e-mail is signed \"Orcanos Team\" instead of the sender's own name, and the \"please don't forward it\" line was removed."
     ]
   },
   {

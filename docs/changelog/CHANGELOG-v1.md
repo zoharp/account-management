@@ -9,9 +9,17 @@ Newest first.
 
 ---
 
-**1.20.1** (2026-12-16) — **Link e-mail without "please don't forward it".** User, after the first test mail: "remove
-this — The link is for you — please don't forward it." Removed from the e-mail (traceability `deck_links._link_email`,
-HTML and text) and from the hint under the send form (`DeckLinks.tsx`).
+**1.20.1** (2026-12-16) — **Link e-mail: "Hello <first name>,", signed Orcanos Team, no "please don't forward it".**
+User, after the first test mail: "remove this — The link is for you — please don't forward it", then "hello [name] — take
+the first word from the name the person filled; sign as Orcanos team and not Zohar".
+
+- Removed the don't-forward line from the e-mail (traceability `deck_links._link_email`, HTML and text) and from the
+  hint under the send form.
+- Greeting: the composer has a *Hello [name],* field, prefilled from the link row's `greeting_name` (traceability: first
+  word of the Request access name when the link answers a request, else of the link name; empty for an address). Sent
+  as `greeting_name`; the typed message follows the greeting instead of replacing it.
+- Signature is always "Orcanos Team" (traceability `SIGNATURE`); `by_name` is no longer sent. Reply-To + Cc stay the
+  staff member's address.
 
 - **Validation:** URS-923 / SRS-923.1 / VER-923.1 in traceability-matrix `validation/` (module CMP), synced to Orcanos
   (112137–112139); VER-923.1 = `tests/test_deck_links.py::test_send_link_by_email`.
