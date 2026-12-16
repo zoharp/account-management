@@ -9,6 +9,18 @@ Newest first.
 
 ---
 
+**1.21.0** (2026-12-16) — **Presentations: where each person is from.** User: "so i see who are the customers / prospects open the ppt - where they are from".
+
+- New **From** column in *Personal links* (`DeckLinks.tsx`) and in a deck's *Who opened it* (`PresentationsClient.tsx`):
+  the countries a link was opened from, as names (`lib/country.ts`, `Intl.DisplayNames`; "DE" → Germany).
+- Data: trace already stored an ISO `country` on every `deck_events` row (offline DB-IP lookup, no outside call), so
+  history is included. Trace now sends `countries` (list) on each `GET /api/admin/deck-links` row and `countries`
+  (comma string) on each `by_viewer` row of `GET /api/admin/decks/stats?deck=`. An older trace build sends neither → "—".
+- Country only, not city: `deck_events` has no city column (the city file is used by website analytics only).
+- Test: `tests/country.test.mjs` (codes → names, duplicates, junk → empty).
+
+---
+
 **1.20.3** (2026-12-16) — **Console access (1.19.0) documented and tested.** User: "document".
 
 - **First automated test suite:** `npm test` → `node --test tests/*.test.mjs`, no new dependency (Node 24

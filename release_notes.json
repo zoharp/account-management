@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.21.0",
+    "date": "2026-12-16",
+    "changes": [
+      "✨ Presentations: a new From column shows the countries each person opened their link from, in the personal links list and in Who opened it on each presentation. Views recorded before this change are included."
+    ]
+  },
+  {
     "version": "1.20.3",
     "date": "2026-12-16",
     "changes": [

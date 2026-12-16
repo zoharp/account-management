@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import DeckLinks from './DeckLinks';
+import { countryNames } from '@/lib/country';
 
 /**
  * Who opens the customer presentations (traceability.orcanos.ai/orcanos-<deck>.html).
@@ -131,11 +132,13 @@ export default function PresentationsClient() {
             <h2 className="acl-section-title">Who opened it</h2>
             {(detail.by_viewer ?? []).length === 0 ? <p className="acl-empty">—</p> : (
               <table className="acl-table">
-                <thead><tr><th>Name (personal link)</th><th>Views</th><th>Furthest slide</th><th>Time</th><th>Last view (UTC)</th></tr></thead>
+                <thead><tr><th>Name (personal link)</th><th>From</th><th>Views</th><th>Furthest slide</th><th>Time</th><th>Last view (UTC)</th></tr></thead>
                 <tbody>
                   {(detail.by_viewer ?? []).map((v) => (
                     <tr key={String(v.name)}>
-                      <td>{String(v.name)}</td><td>{v.views}</td>
+                      <td>{String(v.name)}</td>
+                      <td>{countryNames(v.countries as string | null) || <span className="acl-muted">—</span>}</td>
+                      <td>{v.views}</td>
                       <td>{v.furthest ?? 0}{v.slides ? ` of ${v.slides}` : ''}</td>
                       <td>{v.minutes} min</td>
                       <td className="acl-muted">{String(v.last_view ?? '').replace('T', ' ').slice(0, 16)}</td>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { countryNames } from '@/lib/country';
 
 /**
  * Personal links to the customer presentations (traceability-matrix deck_links.py, 2026-12-09).
@@ -17,6 +18,7 @@ interface Link {
   emailed_to?: string; emailed_at?: string | null;   // last Send e-mail (traceability 2026-12-16+)
   request_email?: string;   // the access request this link answered (traceability 2026-12-16+); To defaults to it
   greeting_name?: string;   // "Hello <name>,": first word of the Request access name, else of the link name
+  countries?: string[];     // ISO codes the link was opened from (traceability 2026-12-16+); absent = older build
 }
 interface DeckChoice { slug: string; title: string; viewer: boolean }
 interface AccessRequest { id: number; email: string; name: string; page: string; created_at: string; mailed: boolean }
@@ -337,7 +339,7 @@ export default function DeckLinks() {
           ) : (
             <table className="acl-table">
               <thead>
-                <tr><th>Person</th><th>Status</th><th>Expires</th><th>Last opened</th><th>Read</th><th style={{ width: 290 }} /></tr>
+                <tr><th>Person</th><th>Status</th><th>Expires</th><th>Last opened</th><th>From</th><th>Read</th><th style={{ width: 290 }} /></tr>
               </thead>
               <tbody>
                 {links.map((l) => (
@@ -357,6 +359,7 @@ export default function DeckLinks() {
                       {l.status === 'active' && <div className="acl-muted" style={{ fontSize: 12 }}>{left(l.expires_at)}</div>}
                     </td>
                     <td className="acl-muted">{when(l.last_view || l.last_used_at)}</td>
+                    <td>{countryNames(l.countries) || <span className="acl-muted">—</span>}</td>
                     <td title={l.deck_list.join(', ')}>
                       {l.views ? `${l.views} visit${l.views === 1 ? '' : 's'} · ${l.decks} deck${l.decks === 1 ? '' : 's'} · ${l.slides_seen} slides · ${l.minutes} min`
                         : <span className="acl-muted">Not opened yet</span>}
