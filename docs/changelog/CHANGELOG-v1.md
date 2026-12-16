@@ -9,6 +9,22 @@ Newest first.
 
 ---
 
+**1.20.2** (2026-12-16) — **E-mail a link: a window with the full e-mail, filled in.**
+User: "when I click E-mail, open an e-mail input screen, filled by default with the details you send when I share a
+link (formatted, etc.)". Before, E-mail opened a small form above the table (easy to miss when scrolled down) with
+only To, a greeting name and an empty message box.
+
+- `DeckLinks.tsx`: the composer is now a modal (`acl-overlay` / `acl-modal`). Envelope: To (prefilled with the last
+  address the link was e-mailed to, or the request's address), Cc = you, Subject. Body is drawn like the sent mail:
+  *Hello [name],* (editable), the optional message (editable), "Here is your personal link to the Orcanos
+  presentations. It is valid until DD Mon YYYY.", the purple *Open the presentations* button, "Or copy this address:
+  <url>", "Best regards, Orcanos Team".
+- The fixed text is a copy of traceability `deck_links._link_email` (`LINK_MAIL_SUBJECT`, `linkValidity()` uses UTC
+  and `%d %b %Y` like the server). Change one, change the other. No traceability change; the request body is
+  unchanged (`to`, `greeting_name`, `message`).
+
+---
+
 **1.20.1** (2026-12-16) — **Link e-mail: "Hello <first name>,", signed Orcanos Team, no "please don't forward it".**
 User, after the first test mail: "remove this — The link is for you — please don't forward it", then "hello [name] — take
 the first word from the name the person filled; sign as Orcanos team and not Zohar".

@@ -30,6 +30,17 @@ const START_KEY = 'deckLinks.startDeck';   // the last start presentation chosen
 
 const DAY_CHOICES = [4, 7, 14, 30];
 
+// The e-mail traceability sends (deck_links._link_email): shown in full in the E-mail window. Keep the two in step.
+const LINK_MAIL_SUBJECT = 'Your Orcanos presentations link';
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** "It is valid until 15 Jan 2027." — same text and date format (UTC, %d %b %Y) as the e-mail; '' = never expires. */
+function linkValidity(iso: string | null): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return `It is valid until ${String(d.getUTCDate()).padStart(2, '0')} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}.`;
+}
+
 function when(iso: string | null): string {
   if (!iso) return '—';
   return new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -238,30 +249,63 @@ export default function DeckLinks() {
       )}
 
       {compose && (
-        <div style={{ marginTop: 12, padding: '12px', borderRadius: 10, border: '1px solid var(--border)' }}>
-          <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 8 }}>
-            E-mail the link for {compose.link.name}
-            <span className="acl-muted" style={{ fontWeight: 400 }}> — sent by Orcanos mail, signed "Orcanos Team"; replies come to you and you get a copy.</span>
+        <div className="acl-overlay" onClick={() => !busy && setCompose(null)}>
+          <div className="acl-modal" role="dialog" aria-modal="true" aria-labelledby="deck-send-title"
+            style={{ width: 640 }} onClick={(e) => e.stopPropagation()}>
+            <div className="acl-header">
+              <div>
+                <h2 id="deck-send-title">E-mail the link</h2>
+                <span className="acl-header-sub">{compose.link.name}</span>
+              </div>
+              <button className="acl-close" aria-label="Close" onClick={() => setCompose(null)}>✕</button>
+            </div>
+            <div style={{ padding: '14px 20px 18px', overflowY: 'auto' }}>
+              {/* Envelope */}
+              <div style={{ display: 'grid', gridTemplateColumns: '64px 1fr', gap: '8px 10px', alignItems: 'center', fontSize: 13 }}>
+                <label htmlFor="deck-send-to" className="acl-muted">To</label>
+                <input id="deck-send-to" className="acl-input" type="email" autoFocus
+                  placeholder="name@company.com" value={compose.to} maxLength={160}
+                  onChange={(e) => setCompose({ ...compose, to: e.target.value })} />
+                <span className="acl-muted">Cc</span>
+                <span>you (replies come to you too)</span>
+                <span className="acl-muted">Subject</span>
+                <span style={{ fontWeight: 600 }}>{LINK_MAIL_SUBJECT}</span>
+              </div>
+
+              {/* Body: what traceability sends (deck_links._link_email). Greeting + message are editable; the rest is fixed. */}
+              <div style={{ marginTop: 14, padding: '16px 18px', borderRadius: 'var(--radius)', border: '1px solid var(--border)',
+                background: 'var(--bg-surface)', fontFamily: 'Segoe UI, Arial, sans-serif', fontSize: 14, lineHeight: 1.5,
+                color: 'var(--text-primary)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '0 0 12px' }}>
+                  <label htmlFor="deck-send-hello">Hello</label>
+                  <input id="deck-send-hello" className="acl-input" style={{ width: 160 }} placeholder="(no name)"
+                    aria-label="Name in the greeting" value={compose.greeting} maxLength={40}
+                    onChange={(e) => setCompose({ ...compose, greeting: e.target.value })} />,
+                </div>
+                <textarea className="acl-input" rows={3} aria-label="Your message"
+                  style={{ width: '100%', resize: 'vertical', fontFamily: 'inherit', fontSize: 14, margin: '0 0 12px' }}
+                  placeholder={'Optional message, e.g. "As promised in our call, here are the presentations."'}
+                  value={compose.message} maxLength={2000} onChange={(e) => setCompose({ ...compose, message: e.target.value })} />
+                <p style={{ margin: '0 0 12px' }}>
+                  Here is your personal link to the Orcanos presentations. {linkValidity(compose.link.expires_at)}
+                </p>
+                <p style={{ margin: '0 0 12px' }}>
+                  <span style={{ display: 'inline-block', padding: '10px 18px', borderRadius: 'var(--radius)',
+                    background: 'var(--accent-primary)', color: 'var(--bg-surface)', fontWeight: 600 }}>
+                    Open the presentations</span>
+                </p>
+                <p style={{ margin: '0 0 12px', fontSize: 12, color: 'var(--text-secondary)', wordBreak: 'break-all' }}>
+                  Or copy this address: {compose.link.url}
+                </p>
+                <p style={{ margin: 0 }}>Best regards,<br />Orcanos Team</p>
+              </div>
+
+              <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 14 }}>
+                <button className="acl-btn-cancel" onClick={() => setCompose(null)}>Cancel</button>
+                <button className="btn-primary" disabled={busy || !compose.to.trim()} onClick={send}>{busy ? 'Sending…' : 'Send'}</button>
+              </div>
+            </div>
           </div>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 8 }}>
-            <label style={{ fontSize: 13 }} htmlFor="deck-send-to">To</label>
-            <input id="deck-send-to" className="acl-input" style={{ flex: '1 1 260px' }} type="email" autoFocus
-              placeholder="name@company.com" value={compose.to} maxLength={160}
-              onChange={(e) => setCompose({ ...compose, to: e.target.value })} />
-          </div>
-          <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 8, fontSize: 13 }}>
-            <label htmlFor="deck-send-hello">Hello</label>
-            <input id="deck-send-hello" className="acl-input" style={{ width: 160 }} placeholder="(no name)"
-              value={compose.greeting} maxLength={40} onChange={(e) => setCompose({ ...compose, greeting: e.target.value })} />,
-          </div>
-          <textarea className="acl-input" rows={4} style={{ width: '100%', resize: 'vertical', fontFamily: 'inherit' }}
-            placeholder={'Optional message after the greeting, e.g. "As promised in our call…"'}
-            value={compose.message} maxLength={2000} onChange={(e) => setCompose({ ...compose, message: e.target.value })} />
-          <div className="acl-muted" style={{ fontSize: 12, margin: '6px 0 10px' }}>
-            The e-mail adds the link as a button, its expiry, and "Best regards, Orcanos Team".
-          </div>
-          <button className="btn-primary" disabled={busy || !compose.to.trim()} onClick={send}>{busy ? 'Sending…' : 'Send'}</button>{' '}
-          <button className="acl-btn-cancel" onClick={() => setCompose(null)}>Cancel</button>
         </div>
       )}
       {sentTo && !compose && (

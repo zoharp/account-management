@@ -9,6 +9,7 @@ the `release-management` convention.
 
 | Version | Date | Summary |
 |---|---|---|
+| `1.20.2` | 2026-12-16 | **E-mail a link opens a window with the full e-mail, filled in** (envelope + formatted body; name and message editable). |
 | `1.20.1` | 2026-12-16 | **Link e-mail: "Hello <first name>,", signed Orcanos Team, "please don't forward it" removed**; validation URS/SRS/VER-923 synced to Orcanos; local-dev trace password trap documented. |
 | `1.20.0` | 2026-12-16 | **Send a presentation link by e-mail** — *E-mail* on each active link (composer: To + message); sent by traceability's mailer (`POST /api/admin/deck-links/{id}/send`, traceability 6.2.6), Reply-To + Cc = me; audited `presentation_link_emailed`. |
 | `1.19.0` | 2026-12-15 | **Limited staff see every screen** — `SCREEN_ACCESS` (`lib/console-access-key.ts`) drives nav + page guards (`requireConsolePage`); reads at View, writes at Change, deck links at any level; Staff / Credits / Environment stay Admin. |

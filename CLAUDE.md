@@ -6,7 +6,7 @@ repo. It is loaded into every chat, so it holds only rules and traps, one line e
 Keep it that way: a new rule or trap = one line here + the detail in its topic file.
 
 ### Current versions (update after every bump)
-- **App:** `1.20.1`
+- **App:** `1.20.2`
 
 **After every shippable change:** bump `package.json` and the line above, prepend an entry to
 `release_notes.json`, prepend the long form to [`docs/changelog/CHANGELOG-v1.md`](docs/changelog/CHANGELOG-v1.md)

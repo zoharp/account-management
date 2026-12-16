@@ -78,6 +78,9 @@ has none); Reply-To + Cc = the staff member. Button only when the trace list say
 row's `greeting_name` = first word of the Request access name, else of the link name), the typed message, an *Open the
 presentations* button, the expiry, "Best regards, Orcanos Team" — never the staff member's name, no "don't forward"
 line (1.20.1, user).
+The *E-mail* window (1.20.2) shows the whole e-mail as sent: To / Cc / Subject, then the body with *Hello* and the
+message editable in place. Its fixed text copies trace `deck_links._link_email` (`LINK_MAIL_SUBJECT`, `linkValidity()`
+= UTC `%d %b %Y`) — **change the e-mail there and the preview here together.**
 Validation: traceability URS-923 / SRS-923.1 / VER-923.1.
 
 **Local dev:** `.env.local` `TRACE_API_URL` / `TRACE_ADMIN_PASSWORD` feed the *Fly.io + SQLite* environment. Pointed at
