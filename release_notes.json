@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.21.1",
+    "date": "2026-12-16",
+    "changes": [
+      "✨ Presentations: personal links have an E-mail sent column showing when the link was last e-mailed and to which address, or Not sent."
+    ]
+  },
+  {
     "version": "1.21.0",
     "date": "2026-12-16",
     "changes": [

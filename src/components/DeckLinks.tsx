@@ -339,7 +339,7 @@ export default function DeckLinks() {
           ) : (
             <table className="acl-table">
               <thead>
-                <tr><th>Person</th><th>Status</th><th>Expires</th><th>Last opened</th><th>From</th><th>Read</th><th style={{ width: 290 }} /></tr>
+                <tr><th>Person</th><th>Status</th><th>Expires</th><th>E-mail sent</th><th>Last opened</th><th>From</th><th>Read</th><th style={{ width: 290 }} /></tr>
               </thead>
               <tbody>
                 {links.map((l) => (
@@ -347,8 +347,7 @@ export default function DeckLinks() {
                     <td>
                       <div style={{ fontWeight: 600 }}>{l.name}{l.internal && <span className="acl-muted" style={{ fontWeight: 400 }}> · internal</span>}</div>
                       <div className="acl-muted" style={{ fontSize: 12 }}>Made {when(l.created_at)}{l.created_by ? ` by ${l.created_by}` : ''}
-                        {l.start_deck ? ` · opens on ${deckTitle(l.start_deck)}` : ''}
-                        {l.emailed_to ? ` · e-mailed to ${l.emailed_to}${l.emailed_at ? ` ${when(l.emailed_at)}` : ''}` : ''}</div>
+                        {l.start_deck ? ` · opens on ${deckTitle(l.start_deck)}` : ''}</div>
                     </td>
                     <td>
                       <span style={{ padding: '2px 10px', borderRadius: 999, fontSize: 12, fontWeight: 600,
@@ -357,6 +356,14 @@ export default function DeckLinks() {
                     <td>
                       <div>{l.expires_at ? when(l.expires_at) : 'Never'}</div>
                       {l.status === 'active' && <div className="acl-muted" style={{ fontSize: 12 }}>{left(l.expires_at)}</div>}
+                    </td>
+                    <td>
+                      {l.emailed_to ? (
+                        <>
+                          <div style={{ fontWeight: 600 }}>✓ Sent{l.emailed_at ? ` ${when(l.emailed_at)}` : ''}</div>
+                          <div className="acl-muted" style={{ fontSize: 12 }}>to {l.emailed_to}</div>
+                        </>
+                      ) : <span className="acl-muted">Not sent</span>}
                     </td>
                     <td className="acl-muted">{when(l.last_view || l.last_used_at)}</td>
                     <td>{countryNames(l.countries) || <span className="acl-muted">—</span>}</td>

@@ -9,6 +9,7 @@ the `release-management` convention.
 
 | Version | Date | Summary |
 |---|---|---|
+| `1.21.1` | 2026-12-16 | **Personal links: *E-mail sent* column** (last send date + address, or Not sent). |
 | `1.21.0` | 2026-12-16 | **Presentations show where each person is from** — *From* column (countries) on personal links and *Who opened it*; needs traceability with `countries`. |
 | `1.20.3` | 2026-12-16 | **Console access documented and tested** — `npm test` (node:test) checks screen levels, page guards and every route level (VER-924.1); URS/SRS/VER-924 in traceability-matrix `validation/`, synced to Orcanos. |
 | `1.20.2` | 2026-12-16 | **E-mail a link opens a window with the full e-mail, filled in** (envelope + formatted body; name and message editable). |

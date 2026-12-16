@@ -9,6 +9,14 @@ Newest first.
 
 ---
 
+**1.21.1** (2026-12-16) — **Personal links: E-mail sent column.** User: "if email sent - add to the grid email sent and date sent".
+
+- `DeckLinks.tsx`: new *E-mail sent* column after *Expires*: "✓ Sent <date>" + "to <address>", else "Not sent". The
+  same data (`emailed_to` / `emailed_at`, trace 2026-12-16+) was a grey "· e-mailed to …" note under the name; that
+  note is removed. Only the **last** send is stored by trace, so a re-send replaces the date.
+
+---
+
 **1.21.0** (2026-12-16) — **Presentations: where each person is from.** User: "so i see who are the customers / prospects open the ppt - where they are from".
 
 - New **From** column in *Personal links* (`DeckLinks.tsx`) and in a deck's *Who opened it* (`PresentationsClient.tsx`):
