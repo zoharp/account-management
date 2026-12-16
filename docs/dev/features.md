@@ -88,6 +88,14 @@ the local trace (`http://127.0.0.1:8010`), the password must equal `traceability
 `ADMIN_PASSWORD`, or Presentations says *"The US admin password … was rejected"*. The production password is only in
 Vercel / Fly, so a local console pointed at `https://traceability.orcanos.ai` fails the same way — make real links on
 https://accounts.orcanos.ai. A link made locally points at the local trace and opens nothing for a customer.
+An **empty** Presentations screen on localhost (*No links yet* / *No views in this period yet*, no red error) is not a
+bug: the console reached the local trace and read its own SQLite, which has no links or deck views. A wrong URL or
+password shows an error instead. The Fly URL comes from the `trace_environments` setting first and `TRACE_API_URL`
+only when that is blank (`lib/trace-env.ts`). `vercel env pull` does not help get the production values:
+`TRACE_*` are *sensitive* in Vercel and pull as `""`. To read production data locally, set
+`TRACE_API_URL=https://traceability.orcanos.ai` and paste the Fly `ADMIN_PASSWORD` by hand, then restart
+`run_dev.bat`. From then on, every link created, cancelled or e-mailed locally, and every trace licence change, hits
+production (2026-12-16).
 
 ## Jira (Integrations) licence (1.6.0) — and taking over the trace `/admin` page
 

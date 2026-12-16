@@ -93,7 +93,7 @@ a nav item in `AppShell` + a folder under `src/app/`. Route handlers only: no ba
 **Feature settings** ([features.md](docs/dev/features.md))
 - Credits / credit-limit defaults are in **three** places (here, Ask Paul, traceability). Change them together. Limits and account type are keyed on the **tenant** (`kindKeyOf`), not the uuid.
 - No Jira secrets here, ever. The decks are not public: links are always on the **US** instance.
-- Link e-mails go out through **traceability's** SMTP (this app has no mail). Local dev: `.env.local` `TRACE_ADMIN_PASSWORD` = the local trace's `ADMIN_PASSWORD`; the production one exists only in Vercel / Fly (features.md).
+- Link e-mails go out through **traceability's** SMTP (this app has no mail). Local dev: `.env.local` `TRACE_ADMIN_PASSWORD` = the local trace's `ADMIN_PASSWORD`; the production one exists only in Vercel / Fly (features.md). An empty Presentations screen locally = the local trace's empty SQLite, not an error.
 
 **Known delta from QMS:** SQL Server tests use `mssql`/tedious. A customer firewall that only allows Cloud Run IPs will refuse Vercel (README → *Known deltas*).
 
