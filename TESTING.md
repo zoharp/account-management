@@ -54,6 +54,7 @@ saving a credential, provisioning, billing and delete remain untested.
 | Check | Result |
 |---|---|
 | `npm run typecheck` (`tsc --noEmit`) | Clean |
+| `npm test` — `tests/country.test.mjs` (1.21.0; VER-925.1) | 3 / 3 pass 2026-12-16: codes → sorted country names, duplicates dropped, junk / nothing → empty ("—"). Trace side: `test_countries_per_link_and_per_viewer` pass |
 | `npm test` — `tests/console-access.test.mjs` (1.20.3; VER-924.1) | 6 / 6 pass 2026-12-16: screen levels, every page guard, the level of every route behind the opened screens, Staff / Credits / Environment / delete / move still Admin |
 | `next build` production build | Clean (`.next/` present, all routes compiled) |
 | Dev server boots on port 3100 | Ready in ~1.5s |

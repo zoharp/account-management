@@ -25,7 +25,9 @@ Newest first.
   history is included. Trace now sends `countries` (list) on each `GET /api/admin/deck-links` row and `countries`
   (comma string) on each `by_viewer` row of `GET /api/admin/decks/stats?deck=`. An older trace build sends neither → "—".
 - Country only, not city: `deck_events` has no city column (the city file is used by website analytics only).
-- Test: `tests/country.test.mjs` (codes → names, duplicates, junk → empty).
+- Test: `tests/country.test.mjs` (codes → names, duplicates, junk → empty); trace `test_countries_per_link_and_per_viewer`.
+- Validation: URS-925 / SRS-925.1 / VER-925.1 in traceability-matrix `validation/` (module CMP), synced to Orcanos
+  112143–112145; VER-925.1 automates both tests.
 
 ---
 

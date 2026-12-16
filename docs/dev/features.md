@@ -73,6 +73,8 @@ names — `people` on each deck row, a `by_viewer` table on a deck's page (views
 from trace `GET /api/admin/decks/stats`; an older trace build simply sends no names (column shows —).
 **Where they are from** (1.21.0): a *From* column on the links list and on *Who opened it* = the distinct `deck_events.country`
 codes per link (trace `countries`), shown as names by `lib/country.ts`. Country only; history included; older trace → —.
+Validation URS-925 / SRS-925.1 / VER-925.1 (Orcanos 112143–112145). **Not seen in a browser yet**: needs the traceability
+commit with `countries` deployed (until then *From* shows —).
 **E-mail sent** column (1.21.1): last `emailed_at` + `emailed_to` from trace (only the last send is kept), else *Not sent*.
 **Send by e-mail** (1.20.0, 2026-12-16): *E-mail* on an active row → To + optional message → `action: 'send'` →
 `sendDeckLink` → trace `POST /api/admin/deck-links/{id}/send`. Mail goes through **traceability's** SMTP (this app
