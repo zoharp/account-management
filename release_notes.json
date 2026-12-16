@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.20.0",
+    "date": "2026-12-16",
+    "changes": [
+      "✨ Presentations → Personal links: send a link by e-mail from the console. Each active link has an E-mail button; add an optional personal message and Send. It goes out from Orcanos mail, replies come to you and you get a copy. Making a link for an access request opens the e-mail ready with their address. The list shows who each link was e-mailed to and when."
+    ]
+  },
+  {
     "version": "1.19.0",
     "date": "2026-12-15",
     "changes": [

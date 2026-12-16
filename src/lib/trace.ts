@@ -1139,6 +1139,13 @@ export async function setDeckLinkExpiry(region: DataRegion, id: number, days: nu
   return call(region, `/api/admin/deck-links/${id}/expiry`, { method: 'POST', body: JSON.stringify({ days }) });
 }
 
+/** E-mail an active link from traceability's mail server (2026-12-16). Reply-To + Cc = `by`. */
+export async function sendDeckLink(
+  region: DataRegion, id: number, body: { to: string; message: string; by: string; by_name: string },
+): Promise<Record<string, unknown>> {
+  return call(region, `/api/admin/deck-links/${id}/send`, { method: 'POST', body: JSON.stringify(body) });
+}
+
 export async function cancelDeckLink(region: DataRegion, id: number): Promise<Record<string, unknown>> {
   return call(region, `/api/admin/deck-links/${id}/cancel`, { method: 'POST', body: '{}' });
 }

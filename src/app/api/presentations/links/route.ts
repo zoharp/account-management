@@ -8,6 +8,7 @@
  * POST /api/presentations/links {id, action: 'dismiss'}      — closes a "Request access" request
  * POST {name, days, internal, request_id}                      — a link made for a request answers it
  * POST {…, start_deck: '<slug>'}                                 — the link opens that presentation, not the index
+ * POST {id, action: 'send', to, message}                          — e-mails the link (traceability's mail; Reply-To + Cc = me)
  *
  * Platform staff only. Always the US instance: decks are served and checked at
  * traceability.orcanos.ai (user decision — presentations are not per region).
@@ -16,7 +17,7 @@
 import { logSecurityEvent } from '@/lib/audit';
 import { requireAccess } from '@/lib/session';
 import {
-  cancelDeckLink, createDeckLink, dismissDeckRequest, listDeckLinks, setDeckLinkExpiry, traceRegions, TraceApiError,
+  cancelDeckLink, createDeckLink, dismissDeckRequest, listDeckLinks, sendDeckLink, setDeckLinkExpiry, traceRegions, TraceApiError,
 } from '@/lib/trace';
 import type { DataRegion } from '@/lib/types';
 
@@ -75,6 +76,13 @@ export async function POST(req: Request) {
     if (b.action === 'dismiss') {
       const r = await dismissDeckRequest(REGION, Number(b.id));
       await logSecurityEvent('presentation_request_dismissed', { user, detail: { id: b.id } });
+      return Response.json(r);
+    }
+    if (b.action === 'send') {
+      const to = String(b.to ?? '').trim().slice(0, 160);
+      const r = await sendDeckLink(REGION, Number(b.id), {
+        to, message: String(b.message ?? '').slice(0, 2000), by: user!.email, by_name: user!.display_name || '' });
+      await logSecurityEvent('presentation_link_emailed', { user, detail: { id: b.id, name: r.name, to } });
       return Response.json(r);
     }
     if (b.action === 'expiry') {

@@ -14,13 +14,16 @@ interface Link {
   status: 'active' | 'expired' | 'cancelled'; last_used_at: string | null;
   views: number; decks: number; slides_seen: number; minutes: number; last_view: string | null; deck_list: string[];
   start_deck?: string;   // '' / absent = opens the index (traceability 2026-12-15+)
+  emailed_to?: string; emailed_at?: string | null;   // last Send e-mail (traceability 2026-12-16+)
 }
 interface DeckChoice { slug: string; title: string; viewer: boolean }
 interface AccessRequest { id: number; email: string; name: string; page: string; created_at: string; mailed: boolean }
 interface Data {
   links: Link[]; requests?: AccessRequest[]; in_grace: boolean; grace_until: string | null; off: boolean; home_url: string;
   decks?: DeckChoice[];   // absent = an older traceability build: no start-presentation choice
+  mail_on?: boolean;      // traceability can send e-mail; absent / false = only Copy and the mailto: fallback
 }
+interface Compose { link: Link; to: string; message: string }
 
 const START_KEY = 'deckLinks.startDeck';   // the last start presentation chosen, per browser
 
@@ -62,6 +65,8 @@ export default function DeckLinks() {
   const [forRequest, setForRequest] = useState<AccessRequest | null>(null);
   const [madeFor, setMadeFor] = useState('');
   const [startDeck, setStartDeck] = useState('');
+  const [compose, setCompose] = useState<Compose | null>(null);
+  const [sentTo, setSentTo] = useState('');
 
   useEffect(() => { try { setStartDeck(localStorage.getItem(START_KEY) || ''); } catch { /* ignore */ } }, []);
   function chooseStart(v: string) {
@@ -106,7 +111,22 @@ export default function DeckLinks() {
     if (!name.trim() || (days === -1 && !chosenDays)) return;
     const l = await post({ name: name.trim(), days: chosenDays, internal, request_id: forRequest?.id,
       start_deck: decks.some((d) => d.slug === startDeck) ? startDeck : '' });
-    if (l) { setMade(l); setMadeFor(forRequest?.email ?? ''); setName(''); setForRequest(null); }
+    if (l) {
+      const to = forRequest?.email ?? '';
+      setMade(l); setMadeFor(to); setName(''); setForRequest(null); setSentTo('');
+      if (to && data?.mail_on) openCompose(l, to);
+    }
+  }
+
+  function openCompose(l: Link, to = l.emailed_to || '') {
+    setSentTo('');
+    setCompose({ link: l, to, message: '' });
+  }
+
+  async function send() {
+    if (!compose || !compose.to.trim()) return;
+    const r = await post({ id: compose.link.id, action: 'send', to: compose.to.trim(), message: compose.message });
+    if (r) { setSentTo(compose.to.trim()); setCompose(null); }
   }
 
   async function copy(l: Link) {
@@ -202,14 +222,43 @@ export default function DeckLinks() {
             {made.start_deck ? `, opens on ${deckTitle(made.start_deck)}` : ''}):</span>
           <code style={{ fontSize: 13, userSelect: 'all' }}>{made.url}</code>
           <button className="acl-btn-cancel" onClick={() => copy(made)}>{copied === made.id ? 'Copied ✓' : 'Copy'}</button>
-          {madeFor && (
+          {madeFor && !data?.mail_on && (
             <a className="acl-btn-cancel" style={{ textDecoration: 'none' }}
               href={`mailto:${madeFor}?subject=${encodeURIComponent('Your Orcanos presentations link')}&body=${encodeURIComponent(
                 `Hello,\n\nHere is your personal link to the Orcanos presentations (${left(made.expires_at).toLowerCase()}):\n${made.url}\n\nBest regards,\nOrcanos`)}`}>
               E-mail it to {madeFor}</a>
           )}
+          {data?.mail_on && made.status === 'active' && compose?.link.id !== made.id && (
+            <button className="acl-btn-cancel" onClick={() => openCompose(made, madeFor)}>Send e-mail…</button>
+          )}
           <button className="acl-btn-cancel" aria-label="Close" onClick={() => setMade(null)} style={{ marginLeft: 'auto' }}>×</button>
         </div>
+      )}
+
+      {compose && (
+        <div style={{ marginTop: 12, padding: '12px', borderRadius: 10, border: '1px solid var(--border)' }}>
+          <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 8 }}>
+            E-mail the link for {compose.link.name}
+            <span className="acl-muted" style={{ fontWeight: 400 }}> — sent by Orcanos mail; replies come to you and you get a copy.</span>
+          </div>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 8 }}>
+            <label style={{ fontSize: 13 }} htmlFor="deck-send-to">To</label>
+            <input id="deck-send-to" className="acl-input" style={{ flex: '1 1 260px' }} type="email" autoFocus
+              placeholder="name@company.com" value={compose.to} maxLength={160}
+              onChange={(e) => setCompose({ ...compose, to: e.target.value })} />
+          </div>
+          <textarea className="acl-input" rows={4} style={{ width: '100%', resize: 'vertical', fontFamily: 'inherit' }}
+            placeholder={'Optional message, e.g. "Hi John, as promised in our call…". Without one the e-mail starts with "Hello,".'}
+            value={compose.message} maxLength={2000} onChange={(e) => setCompose({ ...compose, message: e.target.value })} />
+          <div className="acl-muted" style={{ fontSize: 12, margin: '6px 0 10px' }}>
+            The e-mail adds the link as a button, its expiry, and "please don't forward it".
+          </div>
+          <button className="btn-primary" disabled={busy || !compose.to.trim()} onClick={send}>{busy ? 'Sending…' : 'Send'}</button>{' '}
+          <button className="acl-btn-cancel" onClick={() => setCompose(null)}>Cancel</button>
+        </div>
+      )}
+      {sentTo && !compose && (
+        <p style={{ fontSize: 13, marginTop: 10, color: '#1e7a3e' }}>E-mail sent to <b>{sentTo}</b>.</p>
       )}
 
       {err && <p className="acl-error" style={{ marginTop: 12 }}>{err}</p>}
@@ -221,7 +270,7 @@ export default function DeckLinks() {
           ) : (
             <table className="acl-table">
               <thead>
-                <tr><th>Person</th><th>Status</th><th>Expires</th><th>Last opened</th><th>Read</th><th style={{ width: 230 }} /></tr>
+                <tr><th>Person</th><th>Status</th><th>Expires</th><th>Last opened</th><th>Read</th><th style={{ width: 290 }} /></tr>
               </thead>
               <tbody>
                 {links.map((l) => (
@@ -229,7 +278,8 @@ export default function DeckLinks() {
                     <td>
                       <div style={{ fontWeight: 600 }}>{l.name}{l.internal && <span className="acl-muted" style={{ fontWeight: 400 }}> · internal</span>}</div>
                       <div className="acl-muted" style={{ fontSize: 12 }}>Made {when(l.created_at)}{l.created_by ? ` by ${l.created_by}` : ''}
-                        {l.start_deck ? ` · opens on ${deckTitle(l.start_deck)}` : ''}</div>
+                        {l.start_deck ? ` · opens on ${deckTitle(l.start_deck)}` : ''}
+                        {l.emailed_to ? ` · e-mailed to ${l.emailed_to}${l.emailed_at ? ` ${when(l.emailed_at)}` : ''}` : ''}</div>
                     </td>
                     <td>
                       <span style={{ padding: '2px 10px', borderRadius: 999, fontSize: 12, fontWeight: 600,
@@ -248,6 +298,9 @@ export default function DeckLinks() {
                       {l.status !== 'cancelled' && (
                         <>
                           <button className="acl-btn-cancel" onClick={() => copy(l)}>{copied === l.id ? 'Copied ✓' : 'Copy link'}</button>{' '}
+                          {data.mail_on && l.status === 'active' && (
+                            <><button className="acl-btn-cancel" onClick={() => openCompose(l)}>E-mail</button>{' '}</>
+                          )}
                           {extend === l.id ? (
                             <select className="acl-select" autoFocus defaultValue="" aria-label="New expiry"
                               onBlur={() => setExtend(null)}

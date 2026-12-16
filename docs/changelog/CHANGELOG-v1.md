@@ -9,6 +9,22 @@ Newest first.
 
 ---
 
+**1.20.0** (2026-12-16) — **Send a presentation link by e-mail from the console.** User: "allow to send email from the
+account management" (before: a `mailto:` link that opened the user's own mail program).
+
+- **Sent by traceability, not here.** This app has no mail of its own; traceability-matrix already has a working SMTP
+  `mailer`. New trace route `POST /api/admin/deck-links/{id}/send` (traceability 6.2.6), called through
+  `sendDeckLink()` in `lib/trace.ts`, always the US instance like every deck-link call.
+- `POST /api/presentations/links {id, action: 'send', to, message}` (`requireAccess('view')`, same as making a link):
+  passes `by` = the staff member's email + `by_name` → Reply-To and Cc on the mail. Audited
+  `presentation_link_emailed` (group *Secrets & keys*, detail `{id, name, to}`).
+- `DeckLinks.tsx`: *E-mail* on every active row and *Send e-mail…* in the "link made" box open a small composer (To +
+  optional message; the message replaces "Hello,"). *Make link* on an access request opens it with the requester's
+  address. Rows show *e-mailed to … <when>*. Hidden when the trace list says `mail_on: false` (or an older build that
+  doesn't send it); then the old `mailto:` button is shown for a request, as before.
+- Not verified live: needs traceability 6.2.6 deployed to US with its SMTP secrets. Before that the route returns 404 →
+  501 "deploy traceability-matrix first".
+
 **1.19.0** (2026-12-15) — **Limited staff see every screen, not only Accounts.** User: "in Staff I see people can
 only see accounts — I want them to track usage, create links to presentations, etc. — so all is available for them."
 

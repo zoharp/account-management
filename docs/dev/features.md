@@ -71,6 +71,10 @@ the **US** instance (user: presentations are not per region; EU redirects deck r
 **Who opened it** (2026-12-10, folded into 1.16.0): the deck stats (`components/PresentationsClient.tsx`) show the link
 names — `people` on each deck row, a `by_viewer` table on a deck's page (views, furthest slide, time, last view). Read
 from trace `GET /api/admin/decks/stats`; an older trace build simply sends no names (column shows —).
+**Send by e-mail** (1.20.0, 2026-12-16): *E-mail* on an active row → To + optional message → `action: 'send'` →
+`sendDeckLink` → trace `POST /api/admin/deck-links/{id}/send`. Mail goes through **traceability's** SMTP (this app
+has none); Reply-To + Cc = the staff member. Button only when the trace list says `mail_on`. Audited
+`presentation_link_emailed`.
 
 ## Jira (Integrations) licence (1.6.0) — and taking over the trace `/admin` page
 

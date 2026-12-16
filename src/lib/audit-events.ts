@@ -66,6 +66,7 @@ export const AUDIT_EVENT_GROUPS: readonly AuditEventGroup[] = [
       'presentation_link_created',
       'presentation_link_changed',
       'presentation_link_cancelled',
+      'presentation_link_emailed',
     ],
   },
   {
