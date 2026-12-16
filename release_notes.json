@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.20.1",
+    "date": "2026-12-16",
+    "changes": [
+      "🔧 Presentation link e-mails are shorter: the \"please don't forward it\" line was removed, and the send form no longer mentions it."
+    ]
+  },
+  {
     "version": "1.20.0",
     "date": "2026-12-16",
     "changes": [

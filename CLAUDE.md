@@ -6,7 +6,7 @@ repo. It is loaded into every chat, so it holds only rules and traps, one line e
 Keep it that way: a new rule or trap = one line here + the detail in its topic file.
 
 ### Current versions (update after every bump)
-- **App:** `1.20.0`
+- **App:** `1.20.1`
 
 **After every shippable change:** bump `package.json` and the line above, prepend an entry to
 `release_notes.json`, prepend the long form to [`docs/changelog/CHANGELOG-v1.md`](docs/changelog/CHANGELOG-v1.md)
@@ -93,6 +93,7 @@ a nav item in `AppShell` + a folder under `src/app/`. Route handlers only: no ba
 **Feature settings** ([features.md](docs/dev/features.md))
 - Credits / credit-limit defaults are in **three** places (here, Ask Paul, traceability). Change them together. Limits and account type are keyed on the **tenant** (`kindKeyOf`), not the uuid.
 - No Jira secrets here, ever. The decks are not public: links are always on the **US** instance.
+- Link e-mails go out through **traceability's** SMTP (this app has no mail). Local dev: `.env.local` `TRACE_ADMIN_PASSWORD` = the local trace's `ADMIN_PASSWORD`; the production one exists only in Vercel / Fly (features.md).
 
 **Known delta from QMS:** SQL Server tests use `mssql`/tedious. A customer firewall that only allows Cloud Run IPs will refuse Vercel (README → *Known deltas*).
 

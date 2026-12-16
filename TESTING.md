@@ -20,6 +20,11 @@ hub/stage — confirmed by direct `curl` to be the AWS deployments' `ADMIN_PASSW
 (the local trace on :8010 accepts the same value). **Not yet verified:** a green test against any
 AWS host, an actual switch, and the accounts list served from AWS.
 
+**Presentation link by e-mail (1.20.0–1.20.1), 2026-12-16:** `tsc` + `next build` clean; traceability
+`test_send_link_by_email` passes (route rules, Reply-To / Cc, escaping, 409 / 422 / 503). The e-mail layout was sent once
+through the local trace `mailer` to the user's own inbox and rendered as a preview. **Not yet verified:** the *E-mail*
+button against a deployed traceability 6.2.6 (until then the route 404s → 501 "deploy traceability-matrix first").
+
 Last updated: 2026-08-30.
 
 **Verified in production (https://accounts.orcanos.ai) — 2026-08-30:**

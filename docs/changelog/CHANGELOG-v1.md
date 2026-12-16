@@ -9,6 +9,20 @@ Newest first.
 
 ---
 
+**1.20.1** (2026-12-16) — **Link e-mail without "please don't forward it".** User, after the first test mail: "remove
+this — The link is for you — please don't forward it." Removed from the e-mail (traceability `deck_links._link_email`,
+HTML and text) and from the hint under the send form (`DeckLinks.tsx`).
+
+- **Validation:** URS-923 / SRS-923.1 / VER-923.1 in traceability-matrix `validation/` (module CMP), synced to Orcanos
+  (112137–112139); VER-923.1 = `tests/test_deck_links.py::test_send_link_by_email`.
+- **Local dev trap found while testing:** the local console's `.env.local` pointed at the local trace (`127.0.0.1:8010`)
+  with a password that trace no longer accepted → *"The US admin password … was rejected"* on Presentations. The
+  password must equal `traceability-matrix/src/backend/.env` `ADMIN_PASSWORD`. Pointing `.env.local` at production
+  (`https://traceability.orcanos.ai`) fails the same way: the production password is only in Vercel
+  (`TRACE_ADMIN_PASSWORD`) and Fly (`ADMIN_PASSWORD`) — use https://accounts.orcanos.ai for real links.
+- **Customer view of the e-mail** without deploying: render `deck_links._link_email()` locally (a preview HTML), or send
+  it through the local trace `mailer` with a link made on the live console.
+
 **1.20.0** (2026-12-16) — **Send a presentation link by e-mail from the console.** User: "allow to send email from the
 account management" (before: a `mailto:` link that opened the user's own mail program).
 

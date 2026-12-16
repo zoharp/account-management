@@ -74,7 +74,15 @@ from trace `GET /api/admin/decks/stats`; an older trace build simply sends no na
 **Send by e-mail** (1.20.0, 2026-12-16): *E-mail* on an active row → To + optional message → `action: 'send'` →
 `sendDeckLink` → trace `POST /api/admin/deck-links/{id}/send`. Mail goes through **traceability's** SMTP (this app
 has none); Reply-To + Cc = the staff member. Button only when the trace list says `mail_on`. Audited
-`presentation_link_emailed`.
+`presentation_link_emailed`. The e-mail: subject *Your Orcanos presentations link*, the typed message (or "Hello,"), an
+*Open the presentations* button, the expiry, "Best regards, <staff display name>" — no "don't forward" line (1.20.1, user).
+Validation: traceability URS-923 / SRS-923.1 / VER-923.1.
+
+**Local dev:** `.env.local` `TRACE_API_URL` / `TRACE_ADMIN_PASSWORD` feed the *Fly.io + SQLite* environment. Pointed at
+the local trace (`http://127.0.0.1:8010`), the password must equal `traceability-matrix/src/backend/.env`
+`ADMIN_PASSWORD`, or Presentations says *"The US admin password … was rejected"*. The production password is only in
+Vercel / Fly, so a local console pointed at `https://traceability.orcanos.ai` fails the same way — make real links on
+https://accounts.orcanos.ai. A link made locally points at the local trace and opens nothing for a customer.
 
 ## Jira (Integrations) licence (1.6.0) — and taking over the trace `/admin` page
 
