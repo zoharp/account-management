@@ -251,7 +251,7 @@ export default function DeckLinks() {
             placeholder={'Optional message, e.g. "Hi John, as promised in our call…". Without one the e-mail starts with "Hello,".'}
             value={compose.message} maxLength={2000} onChange={(e) => setCompose({ ...compose, message: e.target.value })} />
           <div className="acl-muted" style={{ fontSize: 12, margin: '6px 0 10px' }}>
-            The e-mail adds the link as a button, its expiry, and "please don't forward it".
+            The e-mail adds the link as a button and its expiry.
           </div>
           <button className="btn-primary" disabled={busy || !compose.to.trim()} onClick={send}>{busy ? 'Sending…' : 'Send'}</button>{' '}
           <button className="acl-btn-cancel" onClick={() => setCompose(null)}>Cancel</button>
