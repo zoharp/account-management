@@ -2142,6 +2142,14 @@ repos:
   `docs/notes/`, it is now ~21 KB.
 * Before that, the changelog inside it was **313,000 characters — 76 % of the file**, about
   100k tokens loaded into every session whether relevant or not.
+* 2026-12-12: traceability split again, **278 → ~12 KB** (open work → `design/docs/open/`, the
+  doc table and note index → `index/`, `notes/index/`). Summary: traceability
+  `design/docs/TOKEN_SAVING.html`.
+* 2026-12-16: account-management **61 → 11 KB** — one line per rule / trap, the detail moved
+  word for word to `docs/dev/*.md` (current state, architecture, auth, provisioning, regions,
+  behaviours B1–B15, features).
+* Still open: **Orcanos QMS `CLAUDE.md` is 165 KB (~41K tokens per chat)** — to be split in its
+  own chat.
 
 **The pattern that came out of this, and that we now follow everywhere:**
 
@@ -2155,6 +2163,13 @@ repos:
 
 > **The test for a `CLAUDE.md` line:** would getting this wrong produce a *clean, plausible,
 > wrong* result? If yes, it belongs there. If it is history or reference, link to it.
+
+**What else loads into every chat.** CLAUDE.md is not the biggest cost — claude.ai connectors
+are. Apollo, Lusha, Vibe Prospecting, Google Drive and Claude Docs (~230 tool names plus
+instructions, tens of thousands of tokens) are **disabled in every project** since 2026-12-16
+(`disabledMcpServers` per project in `~/.claude.json`; traceability first, 2026-12-12). A newly
+opened project folder still loads them: `/mcp` → Disable there. Gmail, Calendar and Artifacts
+stay on. Check any chat with `/context`.
 
 ### 17.2 Our MD file conventions
 

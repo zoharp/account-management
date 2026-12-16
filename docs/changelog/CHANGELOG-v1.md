@@ -9,6 +9,22 @@ Newest first.
 
 ---
 
+**Internal** (2026-12-16) — **Token saving: CLAUDE.md 61 → 11 KB; heavy connectors off in every project.**
+User: "look at the documentation about saving tokens (traceability `design/docs/TOKEN_SAVING.html`) — do improvements".
+No app change, no version bump.
+
+- `CLAUDE.md` (loaded into every chat, ~15K → ~3K tokens): every rule and trap kept as one line with a link; the long
+  sections moved **word for word** to `docs/dev/` — `current-state.md`, `architecture.md`, `auth.md`,
+  `provisioning.md`, `regions.md`, `behaviours.md` (the numbered B1–B15), `features.md`. New rule at its top: a new
+  rule or trap = one line in CLAUDE.md + the detail in its topic file. No link pointed into the removed sections.
+- Outside the repo: the claude.ai connectors Apollo, Lusha, Vibe Prospecting, Google Drive and Claude Docs disabled in
+  all 29 projects (`disabledMcpServers`, `~/.claude.json`); the global `sqlserver-dba` skill (same as the plugin copy)
+  moved to `~/.claude/skills-archive/` — `markdown-to-docx` kept, its global copy has `scripts/` the plugin lacks.
+- Recorded in `docs/platform/ORCANOS_AI_INFRASTRUCTURE.md` §17.1 and traceability `TOKEN_SAVING.html`.
+- Left for its own chat (user): Orcanos QMS `CLAUDE.md`, 165 KB (~41K tokens per chat).
+
+---
+
 **1.20.2** (2026-12-16) — **E-mail a link: a window with the full e-mail, filled in.**
 User: "when I click E-mail, open an e-mail input screen, filled by default with the details you send when I share a
 link (formatted, etc.)". Before, E-mail opened a small form above the table (easy to miss when scrolled down) with
@@ -22,6 +38,10 @@ only To, a greeting name and an empty message box.
 - The fixed text is a copy of traceability `deck_links._link_email` (`LINK_MAIL_SUBJECT`, `linkValidity()` uses UTC
   and `%d %b %Y` like the server). Change one, change the other. No traceability change; the request body is
   unchanged (`to`, `greeting_name`, `message`).
+- Docs: `docs/dev/features.md` now explains why Presentations is empty on localhost. The console read the local
+  trace's own empty SQLite; that is not an error. It also covers how to point local dev at production: the URL, and
+  the password pasted by hand, because `vercel env pull` returns the sensitive `TRACE_*` values as `""`. It warns
+  that local writes then go to production. No code change.
 
 ---
 
