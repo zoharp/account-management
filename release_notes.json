@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.20.3",
+    "date": "2026-12-16",
+    "changes": [
+      "🔧 Automatic checks that staff without admin rights reach exactly the screens meant for them (every screen except Staff, Credits and Environment), and that each screen keeps its permission level.",
+      "📝 The Staff screen explains what each permission level can see and do."
+    ]
+  },
+  {
     "version": "1.20.2",
     "date": "2026-12-16",
     "changes": [

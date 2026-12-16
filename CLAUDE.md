@@ -6,7 +6,7 @@ repo. It is loaded into every chat, so it holds only rules and traps, one line e
 Keep it that way: a new rule or trap = one line here + the detail in its topic file.
 
 ### Current versions (update after every bump)
-- **App:** `1.20.2`
+- **App:** `1.20.3`
 
 **After every shippable change:** bump `package.json` and the line above, prepend an entry to
 `release_notes.json`, prepend the long form to [`docs/changelog/CHANGELOG-v1.md`](docs/changelog/CHANGELOG-v1.md)
@@ -122,7 +122,7 @@ a nav item in `AppShell` + a folder under `src/app/`. Route handlers only: no ba
 
 Full plan: [TESTING.md](TESTING.md). Mostly sign-in and reads have been checked against master; most writes haven't. **Encryption-key check first:** open an existing account and run *Test Orcanos DB* before saving anything.
 
-1. `npx tsc --noEmit` and `npx next build`
+1. `npx tsc --noEmit`, `npx next build` and `npm test` (node:test, `tests/*.test.mjs`)
 2. Sign in and out
 3. List loads with correct totals
 4. Open an account; all three connection tests behave

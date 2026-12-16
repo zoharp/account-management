@@ -9,6 +9,25 @@ Newest first.
 
 ---
 
+**1.20.3** (2026-12-16) — **Console access (1.19.0) documented and tested.** User: "document".
+
+- **First automated test suite:** `npm test` → `node --test tests/*.test.mjs`, no new dependency (Node 24
+  imports `lib/console-access-key.ts` directly). `tests/console-access.test.mjs`, 6 tests: Staff / Credits /
+  Environment need Admin and the other ten screens View; every limited level reaches the same ten; levels nested;
+  every `src/app/<screen>/page.tsx` calls `requireConsolePage('<screen>')`; the guard of every handler behind the
+  opened screens (reads View, notices + ISO 27001 writes Change, presentation links View); Staff, Credits,
+  credit-limit defaults, Environment test, delete and move all `requirePlatformStaff()`. A new screen or route that
+  forgets its level now fails `npm test`.
+- **Validation:** URS-924 / SRS-924.1 / VER-924.1 in traceability-matrix `validation/` (module CMP), synced to
+  Orcanos (112140–112142, linked). VER-924.1 = this test file. No validation test (VT) yet — same as URS-923.
+- **Docs:** TESTING.md (suite, §3 item 10 with the browser check still to do, §9), CLAUDE.md testing step 1.
+- The Staff screen's description of the levels (written in 1.19.0) is listed in the release notes here, since
+  1.19.0's notes only covered the screens.
+- Not done: a browser check as a View / Change person (TESTING.md §3 item 10); no user manual or GitBook exists
+  for this internal console; no customer deck describes it.
+
+---
+
 **Internal** (2026-12-16) — **Token saving: CLAUDE.md 61 → 11 KB; heavy connectors off in every project.**
 User: "look at the documentation about saving tokens (traceability `design/docs/TOKEN_SAVING.html`) — do improvements".
 No app change, no version bump.

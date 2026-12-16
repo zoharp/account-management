@@ -1,6 +1,6 @@
 {
   "name": "account-management",
-  "version": "1.20.2",
+  "version": "1.20.3",
   "private": true,
   "description": "Orcanos platform control plane â€” account management, extracted from Orcanos QMS AI",
   "engines": {
@@ -10,7 +10,8 @@
     "dev": "next dev -p 3100",
     "build": "next build",
     "start": "next start -p 3100",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

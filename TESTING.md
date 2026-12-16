@@ -54,6 +54,7 @@ saving a credential, provisioning, billing and delete remain untested.
 | Check | Result |
 |---|---|
 | `npm run typecheck` (`tsc --noEmit`) | Clean |
+| `npm test` — `tests/console-access.test.mjs` (1.20.3; VER-924.1) | 6 / 6 pass 2026-12-16: screen levels, every page guard, the level of every route behind the opened screens, Staff / Credits / Environment / delete / move still Admin |
 | `next build` production build | Clean (`.next/` present, all routes compiled) |
 | Dev server boots on port 3100 | Ready in ~1.5s |
 | `GET /login` | 200 |
@@ -144,6 +145,10 @@ defence — all master-DB access uses the service key, so there is no RLS behind
    → 409; add → change username → remove (row demoted to `role='user'`, not deleted); removing yourself →
    400; an id off the staff domain → 404. Test row deleted afterwards. ⬜ Still to do on production: add
    a real person and have them sign in.
+10. **Limited staff screens (1.19.0)** — automated at source level by `npm test` (VER-924.1). ⬜ Not yet
+   done in a browser: sign in as a View person → menu shows the ten screens, not Staff / Credits /
+   Environment; `/staff` typed in → back to Accounts; `GET /api/staff` → 404; Notices shows no *New notice*,
+   `POST /api/notices` → 403; a presentation link can be made. Then a Change person → *New notice* shown.
 
 ## 4. Differential — accounts list and detail
 
@@ -280,6 +285,10 @@ proof the action did not happen.
   [ARCHITECTURE.md §6](ARCHITECTURE.md#6-provisioning--the-one-significant-design-change).
 
 ## 9. If a test suite is ever added
+
+A suite exists since 1.20.3: `npm test` runs `tests/*.test.mjs` with `node:test` (no framework; Node 24 imports
+the `.ts` sources directly, so only dependency-free modules can be imported — check others by reading source).
+The first file covers console access (item 2 below, at source level). The rest of this list is still open.
 
 The three things worth automating first, in order of value per effort:
 
