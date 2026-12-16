@@ -1,0 +1,98 @@
+# Feature notes — credits, credit limits, account type, security, presentations, links, Jira
+
+> Moved verbatim out of `CLAUDE.md` on 2026-12-16 to save tokens (CLAUDE.md loads into every chat; this file loads only when read). Still the source of truth for its topic.
+
+## Credits setting (1.5.0)
+
+`/credits` edits master `platform_settings` key `credits` (`credits_per_usd`, `markup`; `sql/008`) — one
+setting for every account, read by Ask Paul (`credit_settings()` in its `backend/api.py`, 30 s cache) to show
+customers credits instead of $/tokens. Defaults (100 / 1.0) live in three places — the route, `CREDITS`
+fallback in `usage-logs/route.ts`, and Ask Paul's `CREDIT_DEFAULTS` — change them together. A missing table
+reads as defaults and saving answers 409; the migration is applied by hand, not by this app.
+
+## AI credit limits (1.12.0)
+
+Daily / weekly / monthly AI credit limits per account, enforced by **Ask Paul and Traceability** before every
+AI call. Default for everyone on `/credits` (*Default credit limits*, below the conversion), an account's own on
+its window's **Credit limits** tab. Master `platform_settings`: `credit_limits` = the default
+(`{"day":1000,"week":3000,"month":10000}`, 0 = no limit), `credit_limits:<tenant>` = one account's own —
+**no row = follows the default**, so changing the default reaches every such account at once; only accounts
+with a row are offered in the *Apply to accounts with their own limits?* dialog (ticked = row deleted).
+Keyed on the tenant (`kindKeyOf`, like `account_kind:`); Ask Paul derives the same key from its account's
+`orcanos_api_url` segment, else `account_name` — a different derivation anywhere splits one account's limits.
+Defaults live in **three** places — `CREDIT_LIMIT_DEFAULTS` in `lib/credit-limits-key.ts`, Ask Paul's and
+traceability's `backend/credit_limits.py` — change them together. Usage is combined: Ask Paul from master
+`account_usage_logs` (minus `traceability:*` rows), Traceability from its own `ai_usage` (here via trace
+`GET /api/admin/accounts/{account}/credit-usage`; a 404 = older trace build, counted 0 with a note).
+Periods are UTC calendar periods (Monday weeks). Both apps **fail open** on any read error and cache 15–30 s,
+so a limit can be overshot by the calls in that window. ⚠️ **Traceability has no `MASTER_SUPABASE_*` Fly
+secrets (checked 2026-11-13):** until they are set it enforces the default limits on its own usage only,
+and Ask Paul does not see Traceability's usage. Audited: `platform_setting_changed` (key `credit_limits`,
+incl. which accounts were reset) and `account_credit_limits_changed`.
+
+## Account type (1.11.0)
+
+Every account is labelled Customer, Partner, Demo or Sandbox (one list: `ACCOUNT_KINDS` in
+`lib/account-kind-key.ts` — add a type there, in `AccountKind`, and as a `.acl-kind--<key>` colour) (Accounts grid *Type* column, filter on Accounts and Usage, one
+shared `localStorage` choice). Stored in master `platform_settings` as `account_kind:<tenant>` — one row per
+tenant, **no row = Customer** (nothing was seeded). Keyed on the tenant via `kindKeyOf`
+(`lib/account-kind-key.ts`), the same tenant string Usage uses — don't key it on the master uuid, most rows
+have none. A tenant rename orphans the label (no FK). It gates nothing. Details: SCHEMA.md §10.
+
+## Security (1.18.0, 2026-12-12)
+
+Nav **Security** (`/security`, any staff since 1.19.0) — `components/SecurityClient.tsx`, proxy `app/api/security/route.ts`
+→ `lib/trace.ts` `getSecurityControls` → traceability `GET /api/admin/security/controls` (`security_controls.py`).
+Shows every Traceability control (rate limits per address / session / anonymous, sign-in throttles, admin lockout,
+Supplier Portal locks, upload caps, invitation + AI credit quotas, alerts, watchdog) with the number in force, accounts
+near (≥ 70 %) or at a limit (click = every limit), whole-server gauges, client addresses; 30 s refresh, per region.
+Read-only, no audit entry. A 501 = the region runs an older trace build. Counters are in the trace server's memory
+(0 after a restart, per machine). Not seen in a browser yet; needs both deploys. Trace trap Note #153.
+
+## Presentations (1.10.0)
+
+`/presentations` (staff only, nav before *Audit log*) shows who opens the customer decks served by
+traceability-matrix (`/orcanos-<deck>.html`): views, visitors, average time, per-slide drop-off, country,
+referrer, device, language, views per day and UTM campaign / link. Data = trace `deck_events` (trace 2026-11-06,
+`deck_analytics.py`) through `GET /api/admin/decks/stats` via `getDeckStats()` in `lib/trace.ts` → `api/presentations`
+(`requirePlatformStaff`, region from `traceRegions()`). A trace 404 (older build) → **501**, shown as "deploy
+traceability-matrix first". Each region counts its own visitors — no merged view. Read-only, so nothing is
+audited. The DB-IP attribution line on the page is a licence condition (CC BY 4.0) — keep it.
+
+## Presentation links (1.16.0)
+
+The decks are **not public** since traceability-matrix 6.1.0 (`deck_links.py`, 2026-12-09, user: "they are open on the
+internet"). `/presentations` → **Personal links** (`components/DeckLinks.tsx`, top of the page): name + days (4 / 7 / 14 /
+30 / other / Never) + *Internal* (not counted in stats) → `https://traceability.orcanos.ai/d/<code>`; one link opens every
+deck + the viewer; Extend (= today + days) / Cancel (final). `api/presentations/links` (`requirePlatformStaff`) always calls
+the **US** instance (user: presentations are not per region; EU redirects deck requests to US) via `listDeckLinks` /
+`createDeckLink` / `setDeckLinkExpiry` / `cancelDeckLink` in `lib/trace.ts`; every write is audited
+(`presentation_link_created|changed|cancelled`, group *Secrets & keys*). Trace 404 → 501 "deploy traceability-matrix first".
+**Who opened it** (2026-12-10, folded into 1.16.0): the deck stats (`components/PresentationsClient.tsx`) show the link
+names — `people` on each deck row, a `by_viewer` table on a deck's page (views, furthest slide, time, last view). Read
+from trace `GET /api/admin/decks/stats`; an older trace build simply sends no names (column shows —).
+
+## Jira (Integrations) licence (1.6.0) — and taking over the trace `/admin` page
+
+**The switch.** Module key `integrations` (label **Jira**) = trace `account_access.allow_integrations`
+(traceability-matrix 4.25.0+). OPT-IN like Risk/BOM: absent reads as OFF, and turning it on against an older
+instance answers 409 instead of being silently dropped. It is in the Modules popover and the Traceability
+tab; the create form does not offer it. It is **not** a reachable module on its own.
+
+**No Jira secrets here — ever.** Many customers share each trace database, so every Jira credential (the
+account's own Atlassian app, API tokens, the integration's Orcanos user) is entered by that account's admin
+on its Integrations screen in the trace app and stored encrypted under its `account_id`. There is no shared
+Orcanos Atlassian app any more (trace 4.26.0, its Critical Note #105). Don't add one back here.
+
+**The trace `/admin` page is retired (trace 4.26.0)** and redirects here. This app now owns everything it
+did. Still **to build** (per region, over the existing `/api/admin/*` routes in `lib/trace.ts`'s `call()`):
+1. a platform **Traceability** settings page (nav item + `src/app/traceability/`): the **global default AI
+   engine** — `saveTraceAiConfig('*', …)` / `testTraceAiConfig` / `getTraceEngine().global_default` (closes
+   G3 in INTERNAL_TRACE_MERGE.md) — and **blocked addresses** (`GET /api/admin/blocked` →
+   `{blocked, paused, stages}`; `DELETE /api/admin/blocked/{ip}`). Paused entries are per machine.
+2. a **traceability section on `/disaster-recovery`** (today Supabase only): `GET /api/admin/dr/status`
+   (database, disk, replication, session_crypto, local copies, keys), `GET /dr/replica`, `GET /dr/runbook`,
+   `POST /dr/verify`, `POST /dr/checkpoint`, `GET|POST /dr/local`, `DELETE /dr/local/{name}`. Never proxy the
+   backup **download** (the whole multi-tenant DB through Vercel) — leave it off.
+Every write audited (`platform_setting_changed` / a new `trace_dr_*` event in `audit-events.ts`).
+
