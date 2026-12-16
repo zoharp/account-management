@@ -5,14 +5,16 @@ repo. It is loaded into every chat, so it holds only rules and traps, one line e
 `docs/dev/` (topic files, read when the task touches that topic) and the docs below.
 Keep it that way: a new rule or trap = one line here + the detail in its topic file.
 
-### Current versions (update after every bump)
-- **App:** `1.21.2`
-
-**After every shippable change:** bump `package.json` and the line above, prepend an entry to
-`release_notes.json`, prepend the long form to [`docs/changelog/CHANGELOG-v1.md`](docs/changelog/CHANGELOG-v1.md)
-(v0.x in `CHANGELOG-v0.md`), add its row to [`docs/changelog/README.md`](docs/changelog/README.md).
-Never put customer data or account names in `release_notes.json`; it is sent to the browser as-is.
-No release history in this file.
+### Current versions (open-release model, as traceability-matrix; user, 2026-12-16)
+- **Open release: `1.21.2`** (opened 2026-12-16). Every change goes into 1.21.2: `release_notes.json[0]`, a
+  `## <title>` entry `(in 1.21.2)` in [`CHANGELOG-v1.md`](docs/changelog/CHANGELOG-v1.md), its row in [`README.md`](docs/changelog/README.md). Everything before 1.21.2 is closed.
+- **Every deploy that ends OK opens the next patch automatically** (`tools/open_next_release.py`, run by `deploy.bat`; bumps
+  `package.json` too). Never bump the third number by hand; the second number only when the user says.
+- **Add a change with `python tools/add_changelog.py --title … --body-file … --summary … [--note "✨ …"]`** — never read the
+  changelog to append. No `--note` for internal-only changes. No customer data or account names in a note (sent to the browser).
+- **"Document"** = brief → one `Agent` (`model: "sonnet"`) → check: one checklist line per change (what, why, user's words,
+  files, docs, validation IDs, note y/n); the agent writes docs/dev, validation (trace `validation/` CMP + `sync_orcanos.py`),
+  memory and calls `add_changelog.py`; then compare its "change → files" list with the checklist. Tiny change = inline. No GitBook.
 
 ### Where things are
 

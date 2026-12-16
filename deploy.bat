@@ -129,6 +129,14 @@ if errorlevel 1 ( echo Push FAILED. & pause & exit /b 1 )
 
 :pushed
 
+REM Open the next patch release (as in traceability-matrix, 2026-12-16): every later change goes into it.
+REM Committed locally only - it ships with the next deploy.
+for /f "usebackq delims=" %%v in (`node -p "require('./release_notes.json')[0].version"`) do set "SHIPPED=%%v"
+python tools\open_next_release.py !SHIPPED!
+git add release_notes.json package.json CLAUDE.md docs/changelog/CHANGELOG-v1.md
+git diff --cached --quiet
+if errorlevel 1 git commit -q -m "Open next release after deploying !SHIPPED!"
+
 echo.
 echo ========================================
 echo  Pushed. Vercel is building now.

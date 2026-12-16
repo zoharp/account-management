@@ -4,12 +4,13 @@ One line per release, newest first. The long form is
 [`CHANGELOG-v1.md`](CHANGELOG-v1.md) (v0.x: [`CHANGELOG-v0.md`](CHANGELOG-v0.md)); the short, user-facing list the app's own release-notes
 modal renders is [`release_notes.json`](../../release_notes.json).
 
-`CLAUDE.md` deliberately carries **none** of this — only the current version and the traps. See
-the `release-management` convention.
+`CLAUDE.md` deliberately carries **none** of this — only the open release and the traps. Since 2026-12-16 one row =
+one **release** (open-release model, as traceability-matrix): `tools/add_changelog.py` adds or extends the open version's
+row; `tools/open_next_release.py` opens the next patch after each deploy.
 
 | Version | Date | Summary |
 |---|---|---|
-| `1.21.2` | 2026-12-16 | **Docs: presentation links *Opens on*** — features.md, validation URS/SRS/VER-926 (Orcanos 112146–112148). No code change. |
+| `1.21.2` | 2026-12-16 | **Docs: presentation links *Opens on*** — features.md, validation URS/SRS/VER-926 (Orcanos 112146–112148). No code change.; **Process:** open-release model, `tools/add_changelog.py`, `tools/open_next_release.py` (deploy.bat) |
 | `1.21.1` | 2026-12-16 | **Personal links: *E-mail sent* column** (last send date + address, or Not sent). |
 | `1.21.0` | 2026-12-16 | **Presentations show where each person is from** — *From* column (countries) on personal links and *Who opened it*; needs traceability with `countries`. |
 | `1.20.3` | 2026-12-16 | **Console access documented and tested** — `npm test` (node:test) checks screen levels, page guards and every route level (VER-924.1); URS/SRS/VER-924 in traceability-matrix `validation/`, synced to Orcanos. |

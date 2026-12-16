@@ -9,6 +9,9 @@ Newest first.
 
 ---
 
+## Process: open-release model + add_changelog.py (as traceability-matrix) (in 1.21.2, 2026-12-16)
+User: "change documentation practice … follow [traceability-matrix], it is more efficient now". Releases are no longer one version per change: changes collect in the **open release** (`release_notes.json[0]`), added by `tools/add_changelog.py` (changelog `##` entry, README index row, optional release note) without reading the files. `deploy.bat` runs `tools/open_next_release.py` after a successful push, which opens the next patch (release_notes.json, package.json, CLAUDE.md line, a line here) and commits it locally. "Document" = checklist brief → one Sonnet agent → compare (CLAUDE.md). Internal only, no release note.
+
 **1.21.2** (2026-12-16) — **Documented: presentation links *Opens on* (1.18.1).** No code change. `docs/dev/features.md`
 → *Presentation links* now describes it (the CLAUDE.md line from 1.18.1 was lost in the CLAUDE.md split). Validation
 URS-926 / SRS-926.1 / VER-926.1 in traceability-matrix `validation/`, synced to Orcanos (112146–112148); VER-926.1 runs

@@ -1,7 +1,7 @@
 /**
  * The running app version, read from `package.json` — the single source of
- * truth, kept in step with `release_notes.json` by the release-management
- * convention (bump both, newest note first).
+ * truth, kept in step with `release_notes.json[0]` (the open release) by
+ * `tools/open_next_release.py`, which deploy.bat runs after every deploy.
  *
  * Read on the **server** and passed into `AppShell` as a prop rather than
  * imported by the client component directly: importing `package.json` from a
