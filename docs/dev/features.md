@@ -71,6 +71,12 @@ the **US** instance (user: presentations are not per region; EU redirects deck r
 **Who opened it** (2026-12-10, folded into 1.16.0): the deck stats (`components/PresentationsClient.tsx`) show the link
 names — `people` on each deck row, a `by_viewer` table on a deck's page (views, furthest slide, time, last view). Read
 from trace `GET /api/admin/decks/stats`; an older trace build simply sends no names (column shows —).
+**Opens on** (1.18.1, documented 1.21.2): when making a link, a select picks the presentation it lands on (default the
+index). Sent as `start_deck` → trace `deck_links.start_deck`; `/d/<code>` redirects there, or to the index when that deck is
+no longer served; the link still opens every deck. Choices = trace's `decks` list minus `presentations`; no `decks`
+(older trace) = select hidden. Last choice per browser (`localStorage` `deckLinks.startDeck`); audited in
+`presentation_link_created.start_deck`. Not changeable afterwards (make a new link). Validation URS-926 / SRS-926.1 /
+VER-926.1 (Orcanos 112146–112148).
 **Where they are from** (1.21.0): a *From* column on the links list and on *Who opened it* = the distinct `deck_events.country`
 codes per link (trace `countries`), shown as names by `lib/country.ts`. Country only; history included; older trace → —.
 Validation URS-925 / SRS-925.1 / VER-925.1 (Orcanos 112143–112145). **Not seen in a browser yet**: needs the traceability

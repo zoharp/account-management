@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.21.2",
+    "date": "2026-12-16",
+    "changes": [
+      "📝 Presentations → Personal links: the Opens on choice (which presentation a new link lands on) is now documented and covered by a verification test. No change in how it works."
+    ]
+  },
+  {
     "version": "1.21.1",
     "date": "2026-12-16",
     "changes": [

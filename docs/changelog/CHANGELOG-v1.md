@@ -9,6 +9,15 @@ Newest first.
 
 ---
 
+**1.21.2** (2026-12-16) — **Documented: presentation links *Opens on* (1.18.1).** No code change. `docs/dev/features.md`
+→ *Presentation links* now describes it (the CLAUDE.md line from 1.18.1 was lost in the CLAUDE.md split). Validation
+URS-926 / SRS-926.1 / VER-926.1 in traceability-matrix `validation/`, synced to Orcanos (112146–112148); VER-926.1 runs
+`test_start_deck_link_opens_that_deck` + `test_start_deck_unknown_or_missing_falls_back_to_viewer`. Trace side recorded in
+traceability-matrix CHANGELOG-v6 (in 6.2.6), `design/docs/API.md`, `marketing/presentations/README.md` and the
+`deck-links` skill.
+
+---
+
 **1.21.1** (2026-12-16) — **Personal links: E-mail sent column.** User: "if email sent - add to the grid email sent and date sent".
 
 - `DeckLinks.tsx`: new *E-mail sent* column after *Expires*: "✓ Sent <date>" + "to <address>", else "Not sent". The
