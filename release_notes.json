@@ -11,7 +11,7 @@
     "version": "1.20.2",
     "date": "2026-12-16",
     "changes": [
-      "🎨 Presentations → Personal links: the E-mail button opens a window that shows the whole e-mail as it will be sent (To, Cc, subject, greeting, your message, the link button, its expiry and the signature). You edit the name and message right in place."
+      "🎨 Presentations → Personal links: the E-mail button opens a window that shows the whole e-mail as it will be sent (To, Cc, subject, greeting, your message, the link button, its expiry and the signature). You edit the name and message right in place. When the link's name holds an e-mail address, To and the greeting are filled from it; with To empty nothing can be sent."
     ]
   },
   {

@@ -34,6 +34,17 @@ const DAY_CHOICES = [4, 7, 14, 30];
 const LINK_MAIL_SUBJECT = 'Your Orcanos presentations link';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /** "It is valid until 15 Jan 2027." — same text and date format (UTC, %d %b %Y) as the e-mail; '' = never expires. */
+/** The address in a link name ("John (john@acme.com)" or just "john@acme.com"); '' if none. */
+function emailIn(name: string): string {
+  return /[^\s()<>,;]+@[^\s()<>,;]+\.[a-z]{2,}/i.exec(name || '')?.[0] ?? '';
+}
+
+/** "michael.hammond@ge.com" -> "Michael" (for "Hello …,"); '' when the part before @ has no letters-only first word. */
+function firstNameOfEmail(email: string): string {
+  const w = (email.split('@')[0] || '').split(/[._\-+]/)[0] || '';
+  return /^[a-z]{2,}$/i.test(w) ? w[0].toUpperCase() + w.slice(1).toLowerCase() : '';
+}
+
 function linkValidity(iso: string | null): string {
   if (!iso) return '';
   const d = new Date(iso);
@@ -130,9 +141,9 @@ export default function DeckLinks() {
     }
   }
 
-  function openCompose(l: Link, to = l.emailed_to || '') {
+  function openCompose(l: Link, to = l.emailed_to || emailIn(l.name)) {
     setSentTo('');
-    setCompose({ link: l, to, greeting: l.greeting_name || '', message: '' });
+    setCompose({ link: l, to, greeting: l.greeting_name || firstNameOfEmail(to), message: '' });
   }
 
   async function send() {
@@ -255,7 +266,7 @@ export default function DeckLinks() {
             <div className="acl-header">
               <div>
                 <h2 id="deck-send-title">E-mail the link</h2>
-                <span className="acl-header-sub">{compose.link.name}</span>
+                <span className="acl-header-sub">Link made for: {compose.link.name}</span>
               </div>
               <button className="acl-close" aria-label="Close" onClick={() => setCompose(null)}>✕</button>
             </div>
@@ -266,6 +277,10 @@ export default function DeckLinks() {
                 <input id="deck-send-to" className="acl-input" type="email" autoFocus
                   placeholder="name@company.com" value={compose.to} maxLength={160}
                   onChange={(e) => setCompose({ ...compose, to: e.target.value })} />
+                {!compose.to.trim() && (
+                  <><span /><span className="acl-muted" style={{ fontSize: 12, marginTop: -4 }}>
+                    Type who it goes to — nothing is sent until you do.</span></>
+                )}
                 <span className="acl-muted">Cc</span>
                 <span>you (replies come to you too)</span>
                 <span className="acl-muted">Subject</span>

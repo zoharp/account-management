@@ -57,6 +57,11 @@ only To, a greeting name and an empty message box.
 - The fixed text is a copy of traceability `deck_links._link_email` (`LINK_MAIL_SUBJECT`, `linkValidity()` uses UTC
   and `%d %b %Y` like the server). Change one, change the other. No traceability change; the request body is
   unchanged (`to`, `greeting_name`, `message`).
+- To defaults to the last address the link was e-mailed to, else the address inside the link name (`emailIn`, e.g.
+  a link named `michael.hammond@ge.com` or `John (john@acme.com)`); the greeting, when trace gives none (a name that
+  is only an address), comes from it too (`firstNameOfEmail`: `michael.hammond@…` → "Michael"). User: "if To is empty,
+  will it be sent to Michael?" — the subtitle now reads *Link made for: …* and an empty To says nothing is sent
+  until an address is typed (Send stays disabled).
 - Docs: `docs/dev/features.md` now explains why Presentations is empty on localhost. The console read the local
   trace's own empty SQLite; that is not an error. It also covers how to point local dev at production: the URL, and
   the password pasted by hand, because `vercel env pull` returns the sensitive `TRACE_*` values as `""`. It warns
