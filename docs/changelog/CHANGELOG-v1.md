@@ -84,6 +84,8 @@ only To, a greeting name and an empty message box.
   is only an address), comes from it too (`firstNameOfEmail`: `michael.hammond@…` → "Michael"). User: "if To is empty,
   will it be sent to Michael?" — the subtitle now reads *Link made for: …* and an empty To says nothing is sent
   until an address is typed (Send stays disabled).
+- **Validation:** URS-923 / SRS-923.1 v1.2 and VER-923.1 (step 9: `request_email`) in traceability-matrix
+  `validation/`, synced to Orcanos (112137–112139). The window itself has no automated test; checked by build only.
 - Docs: `docs/dev/features.md` now explains why Presentations is empty on localhost. The console read the local
   trace's own empty SQLite; that is not an error. It also covers how to point local dev at production: the URL, and
   the password pasted by hand, because `vercel env pull` returns the sensitive `TRACE_*` values as `""`. It warns
